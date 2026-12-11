@@ -22,6 +22,10 @@ import { useSelector } from 'react-redux'
 import translations from '../../../app/Language'
 import './login.css'
 
+// Demo account — available to every visitor
+const DEMO_EMAIL = 'demo@order-craft.net'
+const DEMO_PASSWORD = 'Demo2026!'
+
 const Login = () => {
   const navigate = useNavigate()
   const { login } = useAuth()
@@ -63,6 +67,14 @@ const Login = () => {
     }
   }
 
+  // Fill the form with the demo credentials (does not auto-submit —
+  // user still presses "Sign in", which is clearer and less surprising).
+  const fillDemo = () => {
+    setEmail(DEMO_EMAIL)
+    setPassword(DEMO_PASSWORD)
+    setError('')
+  }
+
   return (
     <div className="lg-page">
       <CContainer>
@@ -90,6 +102,36 @@ const Login = () => {
                           <span>{error}</span>
                         </div>
                       )}
+
+                      {/* ---------- Demo account banner ---------- */}
+                      <div className="lg-demo">
+                        <div className="lg-demo-head">
+                          <span className="lg-demo-badge">Demo</span>
+                          <span className="lg-demo-title">Try it with the demo account</span>
+                        </div>
+                        <div className="lg-demo-creds">
+                          <div>
+                            <span className="lg-demo-label">Email</span>
+                            <code>{DEMO_EMAIL}</code>
+                          </div>
+                          <div>
+                            <span className="lg-demo-label">Password</span>
+                            <code>{DEMO_PASSWORD}</code>
+                          </div>
+                        </div>
+                        <CButton
+                          type="button"
+                          size="sm"
+                          color="primary"
+                          variant="outline"
+                          className="lg-demo-btn"
+                          onClick={fillDemo}
+                          disabled={loading}
+                        >
+                          Use demo account
+                        </CButton>
+                      </div>
+                      {/* ---------------------------------------- */}
 
                       <div className="lg-field">
                         <label htmlFor="lg-email">{Language.Email}</label>

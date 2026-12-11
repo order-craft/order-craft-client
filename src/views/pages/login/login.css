@@ -170,3 +170,72 @@
     gap: 6px;
   }
 }
+
+/* ---------- Demo account banner ---------- */
+.lg-demo {
+  border: 1px dashed #c7d2fe;
+  background: #eef2ff;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+
+.lg-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.lg-demo-badge {
+  background: #1f2b6c;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.lg-demo-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #1f2b6c;
+}
+
+.lg-demo-creds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+
+.lg-demo-creds > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lg-demo-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+}
+
+.lg-demo-creds code {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  color: #0f172a;
+  user-select: all; /* easy to select/copy */
+}
+
+.lg-demo-btn {
+  width: 100%;
+  font-weight: 700;
+}
