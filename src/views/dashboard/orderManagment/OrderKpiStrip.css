@@ -428,3 +428,15 @@
 .om-staff-duty-empty-hint {
   font-size: 0.82rem;
 }
+
+/* Phones: stats drop under the name so the name keeps its width */
+@media (max-width: 575.98px) {
+  .om-staff-duty-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  .om-staff-duty-stats {
+    grid-column: 2 / -1;
+    justify-content: space-between;
+  }
+}
