@@ -1,0 +1,327 @@
+/* =========================================================================
+   Login — the ticket rail
+   ========================================================================= */
+
+.lg {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  background: var(--oc-canvas);
+}
+
+/* ---- Brand side ---- */
+.lg-brand {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 36px;
+  padding: 44px 56px;
+  background: var(--oc-pine-deep);
+  color: var(--oc-side-ink);
+  overflow: hidden;
+}
+
+/* A faint grid, like a kitchen pass's tiled wall */
+.lg-brand::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.lg-brand > * {
+  position: relative;
+}
+
+.lg-mark,
+.lg-form-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--oc-display-font);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.lg-mark img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.lg-pitch h1 {
+  font-family: var(--oc-display-font);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #fff;
+  max-width: 13em;
+  margin: 0;
+}
+
+.lg-pitch p {
+  margin: 16px 0 0;
+  font-size: 1.02rem;
+  color: var(--oc-side-ink-soft);
+  max-width: 30em;
+}
+
+/* Tickets hanging on a rail */
+.lg-rail {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding-top: 22px;
+}
+
+.lg-rail::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: -56px;
+  right: -56px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #d7dcd8 0%, #9aa49e 100%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.lg-ticket {
+  flex: 0 0 188px;
+  background: #fbfbf7;
+  color: var(--oc-ink);
+  border-radius: 4px 4px 6px 6px;
+  padding: 16px 16px 14px;
+  box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+  transform-origin: top center;
+  font-family: var(--oc-font-ui);
+  /* torn bottom edge */
+  -webkit-mask: radial-gradient(5px at 50% 100%, #0000 98%, #000) 50% / 12px 100% repeat-x;
+  mask: radial-gradient(5px at 50% 100%, #0000 98%, #000) 50% / 12px 100% repeat-x;
+  padding-bottom: 20px;
+}
+
+.lg-ticket-0 {
+  transform: rotate(-2.5deg);
+}
+.lg-ticket-1 {
+  transform: rotate(1.5deg) translateY(8px);
+}
+.lg-ticket-2 {
+  transform: rotate(-1deg) translateY(2px);
+}
+
+.lg-ticket header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed #c9cec8;
+}
+
+.lg-ticket header strong {
+  font-family: var(--oc-display-font);
+  font-size: 1.05rem;
+}
+
+.lg-ticket header span {
+  font-size: 0.78rem;
+  color: var(--oc-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.lg-ticket ul {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.lg-foot {
+  font-size: 0.78rem;
+  color: var(--oc-side-ink-faint);
+}
+
+/* ---- Form side ---- */
+.lg-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.lg-form {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+}
+
+.lg-form-mark {
+  display: none;
+  color: var(--oc-ink);
+  margin-bottom: 32px;
+}
+
+.lg-form-mark img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.lg-title {
+  font-family: var(--oc-display-font);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--oc-ink);
+  margin: 0;
+}
+
+.lg-sub {
+  margin: 8px 0 28px;
+  color: var(--oc-ink-soft);
+  font-size: 0.95rem;
+}
+
+.lg-error {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  margin-bottom: 18px;
+  border-radius: var(--oc-radius-sm);
+  background: var(--oc-status-cancelled-bg);
+  color: #8f2a20;
+  font-size: 0.88rem;
+}
+
+.lg-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.lg-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--oc-ink);
+  margin-bottom: 6px;
+}
+
+.lg-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 18px;
+}
+
+.lg-reveal {
+  border: none;
+  background: none;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--oc-pine);
+  cursor: pointer;
+}
+
+.lg-input {
+  height: 46px;
+  font-size: 1rem;
+}
+
+.lg-submit {
+  margin-top: 28px;
+  height: 48px;
+  font-size: 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .lg {
+    grid-template-columns: 1fr;
+  }
+  .lg-brand {
+    display: none;
+  }
+  .lg-form-mark {
+    display: flex;
+  }
+}
+
+/* ---------- Demo account banner (kept from main) ---------- */
+.lg-demo {
+  border: 1px dashed color-mix(in srgb, var(--cui-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--cui-primary) 7%, #fff);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+.lg-demo-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.lg-demo-badge {
+  background: var(--cui-primary);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.lg-demo-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cui-primary-text-emphasis, #134232);
+}
+.lg-demo-creds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+.lg-demo-creds > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lg-demo-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cui-secondary-color);
+}
+.lg-demo-creds code {
+  background: #fff;
+  border: 1px solid var(--cui-border-color);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+  color: var(--cui-body-color);
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.lg-demo-btn {
+  width: 100%;
+  font-weight: 700;
+}
+.lg-forgot {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--cui-secondary-color);
+}

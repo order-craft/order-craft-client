@@ -1069,6 +1069,13 @@ const translations = {
     takeawayRangeHint: 'Pick a range',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
+    statusWaiting: 'Waiting',
+    loginPitch: 'Every order, from table to kitchen, in one calm view.',
+    loginNetworkError: 'Can’t reach the server. Check your connection.',
+    demoTitle: 'Try it with the demo account',
+    useDemo: 'Use demo account',
+    hide: 'Hide',
+    show: 'Show',
     avOnMenu: 'On menu',
     avSoldOut: 'Sold out',
     avSoldOutNow: 'Sold out right now',
@@ -2316,6 +2323,13 @@ const translations = {
     takeawayRangeHint: 'Choisir une plage',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
+    statusWaiting: 'En attente',
+    loginPitch: 'Chaque commande, de la table à la cuisine, en une vue sereine.',
+    loginNetworkError: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
+    demoTitle: 'Essayez avec le compte démo',
+    useDemo: 'Utiliser le compte démo',
+    hide: 'Masquer',
+    show: 'Afficher',
     avOnMenu: 'Au menu',
     avSoldOut: 'Épuisé',
     avSoldOutNow: 'Épuisés en ce moment',
@@ -3591,6 +3605,13 @@ const translations = {
     takeawayRangeHint: 'Scegli un intervallo',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
+    statusWaiting: 'In attesa',
+    loginPitch: "Ogni ordine, dal tavolo alla cucina, in un'unica vista.",
+    loginNetworkError: 'Impossibile raggiungere il server. Controlla la connessione.',
+    demoTitle: "Prova con l'account demo",
+    useDemo: "Usa l'account demo",
+    hide: 'Nascondi',
+    show: 'Mostra',
     avOnMenu: 'Nel menu',
     avSoldOut: 'Esaurito',
     avSoldOutNow: 'Esauriti adesso',
