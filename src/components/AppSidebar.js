@@ -8,7 +8,6 @@ import {
   CSidebarFooter,
   CSidebarHeader,
   CSidebarToggler,
-  useColorModes,
 } from '@coreui/react'
 
 import { AppSidebarNav } from './AppSidebarNav'
@@ -22,15 +21,14 @@ const AppSidebar = () => {
   const dispatch = useDispatch()
   const unfoldable = useSelector((state) => state.sidebarUnfoldable)
   const sidebarShow = useSelector((state) => state.sidebarShow)
-  const { colorMode, setColorMode } = useColorModes('coreui-free-react-admin-template-theme')
   const t = useSelector((state) => state.language)
-  const Language = translations[t]
+  const Language = translations[t] || {}
   const navigation = NavItems()
 
   return (
     <CSidebar
-      className="border-end app-sidebar"
-      colorScheme={colorMode === 'dark' ? 'dark' : 'light'}
+      className="app-sidebar"
+      colorScheme="dark"
       position="fixed"
       unfoldable={unfoldable}
       visible={sidebarShow}
@@ -38,18 +36,22 @@ const AppSidebar = () => {
         dispatch({ type: 'set', sidebarShow: visible })
       }}
     >
-      <CSidebarHeader className="border-bottom app-sidebar-header">
+      <CSidebarHeader className="app-sidebar-header">
         <CSidebarBrand to="/" className="app-sidebar-brand">
-          {!unfoldable && <img src={logo} alt="Order Craft" className="app-sidebar-logo" />}
+          <img src={logo} alt="" className="app-sidebar-logo" />
+          <span className="app-sidebar-wordmark">
+            <strong>Order Craft</strong>
+            <span>{Language.ocTagline || 'Restaurant operations'}</span>
+          </span>
         </CSidebarBrand>
         <CCloseButton
-          className="d-lg-none"
-          dark
+          className="d-lg-none ms-auto"
+          white
           onClick={() => dispatch({ type: 'set', sidebarShow: false })}
         />
       </CSidebarHeader>
       <AppSidebarNav items={navigation} language={Language} />
-      <CSidebarFooter className="border-top d-none d-lg-flex">
+      <CSidebarFooter className="d-none d-lg-flex">
         <CSidebarToggler
           onClick={() => dispatch({ type: 'set', sidebarUnfoldable: !unfoldable })}
         />

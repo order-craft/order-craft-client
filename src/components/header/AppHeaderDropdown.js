@@ -1,27 +1,41 @@
-import { CAvatar, CDropdown, CDropdownItem, CDropdownMenu, CDropdownToggle } from '@coreui/react'
-import { cilLockLocked, cilUser } from '@coreui/icons'
+import React from 'react'
+import {
+  CAvatar,
+  CDropdown,
+  CDropdownDivider,
+  CDropdownItem,
+  CDropdownMenu,
+  CDropdownToggle,
+} from '@coreui/react'
+import { cilAccountLogout, cilUser } from '@coreui/icons'
 import CIcon from '@coreui/icons-react'
+import { useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 
 import avatar8 from './../../assets/images/avatars/user.jpeg'
 import { useAuth } from '../../context/AuthContext'
-import { useNavigate } from 'react-router-dom'
+import translations from '../../app/Language'
+
 const AppHeaderDropdown = () => {
   const { logout } = useAuth()
-
   const navigate = useNavigate()
+  const t = useSelector((state) => state.language)
+  const L = translations[t] || {}
+
   return (
-    <CDropdown variant="nav-item">
-      <CDropdownToggle placement="bottom-end" className="py-0 pe-0" caret={false}>
+    <CDropdown variant="nav-item" placement="bottom-end">
+      <CDropdownToggle className="py-0 pe-0 ps-2" caret={false} aria-label="Account menu">
         <CAvatar src={avatar8} size="md" />
       </CDropdownToggle>
-      <CDropdownMenu className="pt-0" placement="bottom-end">
-        <CDropdownItem onClick={() => navigate('/profile')}>
+      <CDropdownMenu>
+        <CDropdownItem as="button" type="button" onClick={() => navigate('/profile')}>
           <CIcon icon={cilUser} className="me-2" />
-          Account
+          {L.navProfile || 'Account'}
         </CDropdownItem>
-        <CDropdownItem onClick={() => logout()}>
-          <CIcon icon={cilLockLocked} className="me-2" />
-          Lock Account
+        <CDropdownDivider />
+        <CDropdownItem as="button" type="button" onClick={() => logout()}>
+          <CIcon icon={cilAccountLogout} className="me-2" />
+          {L.signOut || 'Sign out'}
         </CDropdownItem>
       </CDropdownMenu>
     </CDropdown>
