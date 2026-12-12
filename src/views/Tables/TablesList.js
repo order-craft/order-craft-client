@@ -84,6 +84,7 @@ const TablesDashboard = () => {
   const [takeawayRange, setTakeawayRange] = useState('today')
   const [takeawayFrom, setTakeawayFrom] = useState('')
   const [takeawayTo, setTakeawayTo] = useState('')
+  const [billFilter, setBillFilter] = useState('all')
 
   // Keep the latest fetchOrders available to the socket handler without
   // re-subscribing on every state change.
@@ -375,341 +376,367 @@ const TablesDashboard = () => {
   const waitingForCustomRange =
     isTakeAway && takeawayRange === 'custom' && (!takeawayFrom || !takeawayTo)
 
+  /* ---------- floor grouping (redesign) ---------- */
+  const isOpen = (t) => t.orderCount > 0
+  const openTables = filteredTables.filter(isOpen)
+  const outstanding = openTables.reduce((sum, t) => sum + (Number(t.totalPrice) || 0), 0)
+  const shownTables = filteredTables.filter((t) =>
+    billFilter === 'open' ? isOpen(t) : billFilter === 'free' ? !isOpen(t) : true,
+  )
+  const byNumber = (a, b) => (Number(a.number) || 0) - (Number(b.number) || 0)
+  // Group by area in the order areas were created; tables without an area last.
+  const floorGroups = (() => {
+    const groups = new Map()
+    shownTables.forEach((t) => {
+      const key = t.plan || '__none__'
+      if (!groups.has(key)) groups.set(key, [])
+      groups.get(key).push(t)
+    })
+    const known = plans.map((p) => p._id).filter((id) => groups.has(id))
+    const rest = [...groups.keys()].filter((k) => !known.includes(k))
+    return [...known, ...rest].map((key) => ({
+      key,
+      name: plans.find((p) => p._id === key)?.name || Language.tlNoArea || 'No area',
+      tables: groups.get(key).sort(byNumber),
+      open: groups.get(key).filter(isOpen).length,
+    }))
+  })()
+
+  const emptyState = (icon, title, body, cta) => (
+    <div className="oc-panel oc-empty">
+      <span className="oc-empty-icon">
+        <CIcon icon={icon} />
+      </span>
+      <span className="oc-empty-title">{title}</span>
+      <span className="oc-empty-body">{body}</span>
+      {cta}
+    </div>
+  )
+
   /* ---------- render ---------- */
   return (
     <>
-      <CRow>
-        <CCol xs={12}>
-          <CCard className="tl-page">
-            {/* ── Header ──────────────────────────────────────── */}
-            <div className="tl-page-head">
-              <div className="tl-page-head-left">
-                <h1 className="tl-page-title">
-                  {isTakeAway
-                    ? Language.takeawayDeliveryOnly || 'Takeaway orders'
-                    : Language.tables || 'Tables'}
-                </h1>
-                <p className="tl-page-subtitle">
-                  {isTakeAway
-                    ? `${filteredOrders.length} ${
-                        filteredOrders.length === 1 ? 'order' : 'orders'
-                      } · ${describeRange()}`
-                    : `${filteredTables.length} ${
-                        filteredTables.length === 1 ? 'table' : 'tables'
-                      } · ${busyCount} occupied`}
-                </p>
-              </div>
-
-              <div className="tl-page-head-right">
-                <div className="tl-switch" role="tablist" aria-label="View mode">
-                  <button
-                    type="button"
-                    className={`tl-switch-btn ${!isTakeAway ? 'is-active' : ''}`}
-                    onClick={() => setIsTakeAway(false)}
-                    aria-pressed={!isTakeAway}
-                  >
-                    <CIcon icon={cilTablet} />
-                    <span>{Language.tables || 'Tables'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`tl-switch-btn ${isTakeAway ? 'is-active' : ''}`}
-                    onClick={() => setIsTakeAway(true)}
-                    aria-pressed={isTakeAway}
-                  >
-                    <CIcon icon={cilRestaurant} />
-                    <span>{Language.takeawayDeliveryOnly || 'Takeaway'}</span>
-                  </button>
-                </div>
-
-                {!isTakeAway && (
-                  <CButton
-                    color="primary"
-                    className="tl-primary-action"
-                    onClick={() => setShowOrderModal(true)}
-                  >
-                    <CIcon icon={cilPlus} className="me-2" />
-                    {Language.newTogo || 'New to-go'}
-                  </CButton>
-                )}
-              </div>
+      <div className="oc-stack tl-redesign">
+        {/* ── Toolbar ─────────────────────────────────────── */}
+        <div className="oc-toolbar">
+          <div className="oc-toolbar-group">
+            <div className="oc-seg" role="group" aria-label="View">
+              <button
+                type="button"
+                className={!isTakeAway ? 'is-active' : ''}
+                onClick={() => setIsTakeAway(false)}
+                aria-pressed={!isTakeAway}
+              >
+                <CIcon icon={cilTablet} width={15} />
+                {Language.tables || 'Tables'}
+              </button>
+              <button
+                type="button"
+                className={isTakeAway ? 'is-active' : ''}
+                onClick={() => setIsTakeAway(true)}
+                aria-pressed={isTakeAway}
+              >
+                <CIcon icon={cilRestaurant} width={15} />
+                {Language.takeawayDeliveryOnly || 'Takeaway'}
+              </button>
             </div>
 
-            {/* ── Filter bar ──────────────────────────────────── */}
-            <div className="tl-page-filters">
-              <div className="tl-page-filters-left">
-                <div className="tl-search tl-search--fixed">
-                  <CIcon icon={cilSearch} className="tl-search-icon" />
-                  <input
-                    type="text"
-                    placeholder={
-                      isTakeAway
-                        ? Language.searchByOrderNumber || 'Search by order number'
-                        : Language.searchByTableNumber || 'Search by table number'
-                    }
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    aria-label="Search"
-                  />
-                </div>
-
-                {!isTakeAway && (
-                  <div className="tl-select">
-                    <CIcon icon={cilLayers} className="tl-select-icon" />
-                    <select
-                      value={selectedPlanFilter}
-                      onChange={(e) => setSelectedPlanFilter(e.target.value)}
-                      aria-label="Filter by plan"
-                    >
-                      <option value="all">{Language.allPlans || 'All plans'}</option>
-                      {plans.map((plan) => (
-                        <option key={plan._id} value={plan._id}>
-                          {plan.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {isTakeAway && (
-                  <>
-                    <div className="tl-select">
-                      <CIcon icon={cilFilter} className="tl-select-icon" />
-                      <select
-                        value={orderTypeFilter}
-                        onChange={(e) => setOrderTypeFilter(e.target.value)}
-                        aria-label="Order type"
-                      >
-                        <option value="all">{Language.allTypes || 'All types'}</option>
-                        <option value="to-go">{Language.togo || 'To-go'}</option>
-                        <option value="delivery">{Language.delivery || 'Delivery'}</option>
-                      </select>
-                    </div>
-
-                    <div className="tl-segmented" role="tablist" aria-label="Range">
-                      {[
-                        { key: 'today', label: Language.takeawayRangeToday || 'Today' },
-                        {
-                          key: 'thisWeek',
-                          label: Language.takeawayRangeThisWeek || 'This week',
-                        },
-                        { key: 'all', label: Language.takeawayRangeAll || 'All time' },
-                        {
-                          key: 'custom',
-                          label: Language.takeawayCustomRange || 'Custom',
-                        },
-                      ].map((r) => (
-                        <button
-                          key={r.key}
-                          type="button"
-                          className={`tl-segmented-btn ${
-                            takeawayRange === r.key ? 'is-active' : ''
-                          }`}
-                          onClick={() => setTakeawayRange(r.key)}
-                          aria-pressed={takeawayRange === r.key}
-                        >
-                          {r.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <CFormSwitch
-                      id="tl-paid-toggle"
-                      label={Language.showPaidOrders || 'Show paid'}
-                      checked={showPaidOrders}
-                      onChange={(e) => setShowPaidOrders(e.target.checked)}
-                      className="tl-paid-switch"
-                    />
-                  </>
-                )}
-              </div>
-
-              {!isTakeAway && isSuperClient && (
-                <div className="tl-page-filters-right">
-                  <CButton
-                    color="secondary"
-                    variant="outline"
-                    onClick={() => setShowCreateModal(true)}
-                    className="tl-action-btn"
+            {!isTakeAway && (
+              <div className="oc-seg" role="group" aria-label="Bill status">
+                {[
+                  ['all', Language.tlAll || 'All', filteredTables.length],
+                  ['open', Language.hmOpenBills || 'Open bills', openTables.length],
+                  ['free', Language.tlFree || 'Free', filteredTables.length - openTables.length],
+                ].map(([key, label, count]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={billFilter === key ? 'is-active' : ''}
+                    onClick={() => setBillFilter(key)}
+                    aria-pressed={billFilter === key}
                   >
-                    <CIcon icon={cilPlus} className="me-2" />
-                    {Language.table || 'New table'}
-                  </CButton>
-                  <CButton
-                    color="secondary"
-                    variant="outline"
-                    onClick={() => setShowPlanModal(true)}
-                    className="tl-action-btn"
-                  >
-                    <CIcon icon={cilLayers} className="me-2" />
-                    {Language.managePlans || 'Manage plans'}
-                  </CButton>
-                </div>
-              )}
-            </div>
-
-            {/* ── Custom date picker row (only in custom mode) ── */}
-            {isTakeAway && takeawayRange === 'custom' && (
-              <div className="tl-date-row">
-                <div className="tl-date">
-                  <CIcon icon={cilCalendar} className="tl-date-icon" />
-                  <input
-                    type="date"
-                    value={takeawayFrom}
-                    max={takeawayTo || undefined}
-                    onChange={(e) => setTakeawayFrom(e.target.value)}
-                    aria-label={Language.takeawayFrom || 'From'}
-                  />
-                </div>
-                <span className="tl-date-sep">→</span>
-                <div className="tl-date">
-                  <CIcon icon={cilCalendar} className="tl-date-icon" />
-                  <input
-                    type="date"
-                    value={takeawayTo}
-                    min={takeawayFrom || undefined}
-                    onChange={(e) => setTakeawayTo(e.target.value)}
-                    aria-label={Language.takeawayTo || 'To'}
-                  />
-                </div>
+                    {label}
+                    <span className="oc-seg-count">{count}</span>
+                  </button>
+                ))}
               </div>
             )}
 
-            {/* ── Content ─────────────────────────────────────── */}
-            <CCardBody className="tl-page-body">
-              {/* Takeaway: waiting for the user to pick both dates */}
-              {waitingForCustomRange ? (
-                <div className="tl-empty">
-                  <div className="tl-empty-icon">
-                    <CIcon icon={cilCalendar} size="xl" />
-                  </div>
-                  <div className="tl-empty-title">{Language.pickRange || 'Pick a date range'}</div>
-                  <div className="tl-empty-body">
-                    {Language.pickRangeHint ||
-                      'Choose a start and end date above to see the orders.'}
-                  </div>
-                </div>
-              ) : loading && isTakeAway && orders.length === 0 ? (
-                <div className="tl-grid">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div className="tl-skeleton-card" key={i} />
-                  ))}
-                </div>
-              ) : loading && !isTakeAway && tables.length === 0 ? (
-                <div className="tl-grid">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div className="tl-skeleton-card" key={i} />
-                  ))}
-                </div>
-              ) : isTakeAway ? (
-                /* Takeaway grid */
-                filteredOrders.length > 0 ? (
-                  <CRow className="g-3">
-                    {filteredOrders.map((order) => (
-                      <OrderCard
-                        key={order._id}
-                        order={order}
-                        onClick={() => {
-                          setSelectedOrderId(order._id)
-                          setSelectedOrderProducts(order.products)
-                          setShowProdSelectModal(true)
-                        }}
-                        paymentMethods={paymentMethods}
-                        refreshOrders={fetchOrders}
-                        onShowToast={showToast}
-                      />
-                    ))}
-                  </CRow>
-                ) : orders.length > 0 ? (
-                  <div className="tl-empty">
-                    <div className="tl-empty-icon">
-                      <CIcon icon={cilWarning} size="xl" />
-                    </div>
-                    <div className="tl-empty-title">
-                      {Language.noOrdersMatch || 'No orders match'}
-                    </div>
-                    <div className="tl-empty-body">
-                      {Language.noOrdersMatchHint || 'Try a different search or filter.'}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="tl-empty">
-                    <div className="tl-empty-icon">
-                      <CIcon icon={cilRestaurant} size="xl" />
-                    </div>
-                    <div className="tl-empty-title">
-                      {Language.noOrdersToday || 'No takeaway orders'}
-                    </div>
-                    <div className="tl-empty-body">
-                      {Language.noOrdersTodayHint ||
-                        'New takeaway and delivery orders will appear here.'}
-                    </div>
-                    <CButton
-                      color="primary"
-                      className="tl-empty-cta"
-                      onClick={() => setShowOrderModal(true)}
-                    >
-                      <CIcon icon={cilPlus} className="me-2" />
-                      {Language.newTogo || 'New to-go'}
-                    </CButton>
-                  </div>
-                )
-              ) : /* Tables grid */
-              filteredTables.length > 0 ? (
-                <div className="tl-grid">
-                  {filteredTables.map((table) => (
-                    <TableCard
-                      key={table._id}
-                      table={table}
-                      plans={plans}
-                      isSuperClient={isSuperClient}
-                      onOpen={() => handleCardClick(table._id)}
-                      onDownloadQR={() => downloadQRCode(table.number, table.qrCode)}
-                      onMoveOrders={() => {
-                        setSelectedTable(table)
-                        setShowMoveOrdersModal(true)
-                      }}
-                      onDelete={() => handleDeleteTable(table._id, table.unpaidOrders)}
-                      Language={Language}
-                    />
-                  ))}
-                </div>
-              ) : tables.length > 0 ? (
-                <div className="tl-empty">
-                  <div className="tl-empty-icon">
-                    <CIcon icon={cilWarning} size="xl" />
-                  </div>
-                  <div className="tl-empty-title">
-                    {Language.noTablesMatch || 'No tables match'}
-                  </div>
-                  <div className="tl-empty-body">
-                    {Language.noTablesMatchHint || 'Try a different search term or plan.'}
-                  </div>
-                </div>
-              ) : (
-                <div className="tl-empty">
-                  <div className="tl-empty-icon">
-                    <CIcon icon={cilTablet} size="xl" />
-                  </div>
-                  <div className="tl-empty-title">{Language.noTablesYet || 'No tables yet'}</div>
-                  <div className="tl-empty-body">
-                    {Language.noTablesHint ||
-                      'Start by creating a plan for your floor, then add tables to it.'}
-                  </div>
-                  <CButton
-                    color="primary"
-                    className="tl-empty-cta"
-                    onClick={() => setShowPlanModal(true)}
+            {isTakeAway && (
+              <div className="oc-seg" role="group" aria-label="Range">
+                {[
+                  { key: 'today', label: Language.takeawayRangeToday || 'Today' },
+                  { key: 'thisWeek', label: Language.takeawayRangeThisWeek || 'This week' },
+                  { key: 'all', label: Language.takeawayRangeAll || 'All time' },
+                  { key: 'custom', label: Language.takeawayCustomRange || 'Custom' },
+                ].map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    className={takeawayRange === r.key ? 'is-active' : ''}
+                    onClick={() => setTakeawayRange(r.key)}
+                    aria-pressed={takeawayRange === r.key}
                   >
-                    <CIcon icon={cilLayers} className="me-2" />
-                    {Language.managePlans || 'Manage plans'}
-                  </CButton>
-                </div>
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="oc-toolbar-group">
+            <label className="oc-search">
+              <CIcon icon={cilSearch} width={15} />
+              <input
+                type="text"
+                placeholder={
+                  isTakeAway
+                    ? Language.searchByOrderNumber || 'Search by order number'
+                    : Language.searchByTableNumber || 'Search by table number'
+                }
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                aria-label="Search"
+              />
+            </label>
+
+            {isTakeAway ? (
+              <>
+                <select
+                  className="oc-select"
+                  value={orderTypeFilter}
+                  onChange={(e) => setOrderTypeFilter(e.target.value)}
+                  aria-label="Order type"
+                >
+                  <option value="all">{Language.allTypes || 'All types'}</option>
+                  <option value="to-go">{Language.togo || 'To-go'}</option>
+                  <option value="delivery">{Language.delivery || 'Delivery'}</option>
+                </select>
+                <CFormSwitch
+                  id="tl-paid-toggle"
+                  label={Language.showPaidOrders || 'Show paid'}
+                  checked={showPaidOrders}
+                  onChange={(e) => setShowPaidOrders(e.target.checked)}
+                  className="tl-paid-switch"
+                />
+              </>
+            ) : (
+              <select
+                className="oc-select"
+                value={selectedPlanFilter}
+                onChange={(e) => setSelectedPlanFilter(e.target.value)}
+                aria-label="Filter by area"
+              >
+                <option value="all">{Language.allPlans || 'All areas'}</option>
+                {plans.map((plan) => (
+                  <option key={plan._id} value={plan._id}>
+                    {plan.name}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            {!isTakeAway && isSuperClient && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary tl-tool-btn"
+                  onClick={() => setShowPlanModal(true)}
+                >
+                  <CIcon icon={cilLayers} className="me-2" />
+                  {Language.managePlans || 'Manage areas'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary tl-tool-btn"
+                  onClick={() => setShowCreateModal(true)}
+                >
+                  <CIcon icon={cilPlus} className="me-2" />
+                  {Language.table || 'Table'}
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="btn btn-primary tl-tool-btn"
+              onClick={() => setShowOrderModal(true)}
+            >
+              <CIcon icon={cilPlus} className="me-2" />
+              {Language.tlNewTogo || Language.newTogo || 'To-go order'}
+            </button>
+          </div>
+        </div>
+
+        {/* ── Custom date picker row (only in custom mode) ── */}
+        {isTakeAway && takeawayRange === 'custom' && (
+          <div className="tl-date-row">
+            <div className="tl-date">
+              <CIcon icon={cilCalendar} className="tl-date-icon" />
+              <input
+                type="date"
+                value={takeawayFrom}
+                max={takeawayTo || undefined}
+                onChange={(e) => setTakeawayFrom(e.target.value)}
+                aria-label={Language.takeawayFrom || 'From'}
+              />
+            </div>
+            <span className="tl-date-sep">→</span>
+            <div className="tl-date">
+              <CIcon icon={cilCalendar} className="tl-date-icon" />
+              <input
+                type="date"
+                value={takeawayTo}
+                min={takeawayFrom || undefined}
+                onChange={(e) => setTakeawayTo(e.target.value)}
+                aria-label={Language.takeawayTo || 'To'}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* ── Summary ─────────────────────────────────────── */}
+        <div className="oc-summary">
+          {isTakeAway ? (
+            <span>
+              <strong>{filteredOrders.length}</strong>{' '}
+              {filteredOrders.length === 1
+                ? Language.hmOrder || 'order'
+                : Language.hmOrders || 'orders'}
+              {describeRange() && <> · {describeRange()}</>}
+            </span>
+          ) : (
+            <>
+              <span>
+                <strong>{filteredTables.length}</strong> {Language.hmTables || 'tables'}
+              </span>
+              <span className={openTables.length ? 'is-alert' : ''}>
+                <strong>{openTables.length}</strong>{' '}
+                {Language.tlWithOpenBill || 'with an open bill'}
+              </span>
+              {outstanding > 0 && (
+                <span>
+                  <strong>{outstanding.toFixed(2)} TND</strong>{' '}
+                  {Language.tlOutstanding || 'outstanding'}
+                </span>
               )}
-            </CCardBody>
-          </CCard>
-        </CCol>
-      </CRow>
+            </>
+          )}
+          {loading && <CSpinner size="sm" color="primary" />}
+        </div>
+
+        {/* ── Body ────────────────────────────────────────── */}
+        {waitingForCustomRange ? (
+          emptyState(
+            cilCalendar,
+            Language.pickRange || 'Pick a date range',
+            Language.pickRangeHint || 'Choose a start and end date above to see the orders.',
+          )
+        ) : loading && isTakeAway && orders.length === 0 ? (
+          <div className="tl-floor">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div className="tl-skeleton-card" key={i} />
+            ))}
+          </div>
+        ) : loading && !isTakeAway && tables.length === 0 ? (
+          <div className="tl-floor">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div className="tl-skeleton-card" key={i} />
+            ))}
+          </div>
+        ) : isTakeAway ? (
+          filteredOrders.length > 0 ? (
+            <CRow className="g-3">
+              {filteredOrders.map((order) => (
+                <OrderCard
+                  key={order._id}
+                  order={order}
+                  onClick={() => {
+                    setSelectedOrderId(order._id)
+                    setSelectedOrderProducts(order.products)
+                    setShowProdSelectModal(true)
+                  }}
+                  paymentMethods={paymentMethods}
+                  refreshOrders={fetchOrders}
+                  onShowToast={showToast}
+                />
+              ))}
+            </CRow>
+          ) : orders.length > 0 ? (
+            emptyState(
+              cilWarning,
+              Language.noOrdersMatch || 'No orders match',
+              Language.noOrdersMatchHint || 'Try a different search or filter.',
+            )
+          ) : (
+            emptyState(
+              cilRestaurant,
+              Language.noOrdersToday || 'No takeaway orders',
+              Language.noOrdersTodayHint || 'New takeaway and delivery orders will appear here.',
+              <CButton color="primary" className="mt-2" onClick={() => setShowOrderModal(true)}>
+                <CIcon icon={cilPlus} className="me-2" />
+                {Language.newTogo || 'New to-go'}
+              </CButton>,
+            )
+          )
+        ) : floorGroups.length > 0 ? (
+          floorGroups.map((group) => (
+            <section key={group.key} className="tl-area">
+              <header className="tl-area-head">
+                <h3 className="tl-area-title">{group.name}</h3>
+                <span className="tl-area-meta">
+                  {group.tables.length} {Language.hmTables || 'tables'}
+                  {group.open > 0 && (
+                    <>
+                      {' · '}
+                      <b>
+                        {group.open} {Language.tlOpen || 'open'}
+                      </b>
+                    </>
+                  )}
+                </span>
+              </header>
+              <div className="tl-floor">
+                {group.tables.map((table) => (
+                  <TableCard
+                    key={table._id}
+                    table={table}
+                    isSuperClient={isSuperClient}
+                    onOpen={() => handleCardClick(table._id)}
+                    onDownloadQR={() => downloadQRCode(table.number, table.qrCode)}
+                    onMoveOrders={() => {
+                      setSelectedTable(table)
+                      setShowMoveOrdersModal(true)
+                    }}
+                    onDelete={() => handleDeleteTable(table._id, table.unpaidOrders)}
+                    Language={Language}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
+        ) : tables.length > 0 ? (
+          emptyState(
+            cilWarning,
+            Language.noTablesMatch || 'No tables match',
+            Language.tlNoMatchHint ||
+              Language.noTablesMatchHint ||
+              'Try another search, area or bill filter.',
+          )
+        ) : (
+          emptyState(
+            cilTablet,
+            Language.noTablesYet || 'No tables yet',
+            Language.noTablesHint ||
+              'Start by creating a plan for your floor, then add tables to it.',
+            isSuperClient && (
+              <CButton color="primary" className="mt-2" onClick={() => setShowPlanModal(true)}>
+                <CIcon icon={cilLayers} className="me-2" />
+                {Language.managePlans || 'Manage plans'}
+              </CButton>
+            ),
+          )
+        )}
+      </div>
 
       {/* Move Orders modal */}
       <CModal
@@ -1154,7 +1181,6 @@ const TablesDashboard = () => {
 // ─────────────────────────────────────────────────────────────
 const TableCard = ({
   table,
-  plans,
   isSuperClient,
   onOpen,
   onDownloadQR,
@@ -1162,43 +1188,42 @@ const TableCard = ({
   onDelete,
   Language,
 }) => {
-  const busy = table.orderCount > 0
-  const planName = plans.find((p) => p._id === table.plan)?.name || 'No plan'
+  const open = table.orderCount > 0
+  const count = table.orderCount
 
   return (
     <div
-      className={`tl-card ${busy ? 'is-busy' : ''}`}
+      className={`tc-card ${open ? 'tc-card-unpaid' : ''}`}
       role="button"
       tabIndex={0}
       onClick={(e) => {
-        if (e.target.closest('.tl-card-menu')) return
+        if (e.target.closest('.tc-menu')) return
         if (e.target.closest('.dropdown-menu')) return
         onOpen()
       }}
       onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
           onOpen()
         }
       }}
+      aria-label={`${Language.table || 'Table'} ${table.number}`}
     >
-      <div className="tl-card-top">
-        <div className="tl-card-number-wrap">
-          <div className={`tl-card-number ${busy ? 'is-busy' : ''}`}>{table.number}</div>
-          <span className={`tl-card-status ${busy ? 'is-busy' : 'is-free'}`} aria-hidden="true" />
+      <div className="tc-card-top">
+        <div className="tc-id">
+          <span className="tc-label">{Language.table || 'Table'}</span>
+          <span className="tc-number">{table.number}</span>
         </div>
-
-        <CDropdown variant="btn-group" className="tl-card-menu">
+        <CDropdown className="tc-menu">
           <CDropdownToggle
-            color="transparent"
             caret={false}
-            className="tl-card-menu-btn"
-            // onClick={(e) => e.stopPropagation()}
-            aria-label="Actions"
+            className="tc-menu-toggle"
+            aria-label={Language.actions || 'Actions'}
           >
-            <CIcon icon={cilOptions} />
+            <CIcon icon={cilOptions} width={14} />
           </CDropdownToggle>
-          <CDropdownMenu className="tl-card-menu-items" placement="bottom-end">
+          <CDropdownMenu placement="bottom-end">
             <CDropdownItem onClick={onDownloadQR}>
               <CIcon icon={cilCloudDownload} className="me-2" />
               {Language.downloadQR || 'Download QR'}
@@ -1208,28 +1233,32 @@ const TableCard = ({
               {Language.switchTable || 'Move orders'}
             </CDropdownItem>
             {isSuperClient && (
-              <CDropdownItem onClick={onDelete}>
-                <CIcon icon={cilTrash} className="me-2 text-danger" />
-                <span className="text-danger">{Language.deleteTable || 'Delete table'}</span>
+              <CDropdownItem className="text-danger" onClick={onDelete}>
+                <CIcon icon={cilTrash} className="me-2" />
+                {Language.deleteTable || 'Delete table'}
               </CDropdownItem>
             )}
           </CDropdownMenu>
         </CDropdown>
       </div>
 
-      <div className="tl-card-body">
-        <div className="tl-card-plan">{planName}</div>
-        {busy ? (
-          <div className="tl-card-meta">
-            <span className="tl-card-orders">
-              {table.orderCount} {table.orderCount === 1 ? 'order' : 'orders'}
-            </span>
-            <span className="tl-card-total">{table.totalPrice.toFixed(2)} TND</span>
-          </div>
-        ) : (
-          <span className="tl-card-free">{Language.available || 'Available'}</span>
-        )}
-      </div>
+      {open ? (
+        <div className="tc-bill">
+          <span className="tc-amount">
+            {(table.totalPrice || 0) > 0
+              ? `${table.totalPrice.toFixed(2)} TND`
+              : Language.tlOpenBill || 'Open bill'}
+          </span>
+          <span className="tc-sub">
+            {count} {count === 1 ? Language.hmOrder || 'order' : Language.hmOrders || 'orders'}{' '}
+            {Language.tlUnpaid || 'unpaid'}
+          </span>
+        </div>
+      ) : (
+        <div className="tc-bill is-free">
+          <span className="tc-free">{Language.tlFree || Language.available || 'Free'}</span>
+        </div>
+      )}
     </div>
   )
 }

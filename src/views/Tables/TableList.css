@@ -1,3 +1,6 @@
+/* =========================================================================
+   Take-away order cards (used by OrderCard.js)
+   ========================================================================= */
 .clickable-card {
   transition:
     box-shadow 0.2s,
@@ -6,360 +9,204 @@
 
 .clickable-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--oc-shadow);
 }
 
-.plan-management-modal .modal-content {
-  border: none;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+/* =========================================================================
+   Floor view — `tl-area` groups and `tc-` table tiles
+   A tile answers the two questions staff have about a table: which one is
+   it, and does it owe money. The number leads; the bill state is the only
+   other thing on the tile.
+   ========================================================================= */
+
+.tl-tool-btn {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
 }
 
-.plan-card {
-  transition: transform 0.2s;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-}
-
-.plan-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.bg-gradient-primary {
-  background: linear-gradient(135deg, #321fdb 0%, #1f1498 100%);
-}
-/* Add to your stylesheet */
-.hover-shadow:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
-}
-.transition-all {
-  transition: all 0.3s ease;
-}
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-in-out;
-}
-.animate-slide-up {
-  animation: slideUp 0.4s ease-out;
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-/* Add to your CSS file */
-.table-card-image {
-  transition: all 0.3s ease;
-}
-
-.table-card:hover .table-card-image {
-  filter: brightness(0.9);
-}
-/* Custom responsive adjustments */
-@media (max-width: 768px) {
-  .table-header-controls {
-    width: 100%;
-  }
-  .table-header-controls select {
-    margin-bottom: 0.5rem;
-  }
-}
-
-/*
-plan modal CSS
-*/
-/* Modal Container */
-.plan-management-modal {
-  max-height: 90vh;
+.tl-area {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
-/* Header Styles */
-.modal-header {
-  background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
-  color: white;
-  padding: 1rem 1.5rem;
-  border-bottom: none;
-  position: sticky;
-  top: 0;
-  z-index: 1050;
-}
-
-.modal-title {
-  font-size: 1.25rem;
-  font-weight: 600;
+.tl-area-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--oc-border);
 }
 
-.modal-close-btn {
-  color: white;
-  font-size: 1.5rem;
-  opacity: 1;
-  padding: 0;
+.tl-area-title {
+  font-family: var(--oc-display-font);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--oc-ink);
   margin: 0;
-  background: transparent;
-  border: none;
 }
 
-/* Scrollable Content Area */
-.modal-scrollable-content {
-  overflow-y: auto;
-  max-height: calc(90vh - 120px); /* Adjust based on header/footer height */
-  flex: 1;
+.tl-area-meta {
+  font-size: 0.82rem;
+  color: var(--oc-ink-soft);
 }
 
-.modal-body-content {
-  padding: 1.5rem;
+.tl-area-meta b {
+  color: var(--oc-status-pending);
+  font-weight: 700;
 }
 
-/* Sections */
-.create-plan-section,
-.existing-plans-section {
-  margin-bottom: 2rem;
-  background: #f8f9fa;
-  border-radius: 0.5rem;
-  padding: 1.5rem;
+.tl-floor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
 }
 
-.section-header {
+.tc-card {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: center;
-  margin-bottom: 1.5rem;
-}
-
-.icon-wrapper {
-  background: #3a7bd5;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 1rem;
-}
-
-.icon-wrapper svg {
-  color: white;
-  width: 18px;
-  height: 18px;
-}
-
-/* Form Styles */
-.plan-form {
-  margin-top: 1.5rem;
-}
-
-.form-input {
-  margin-bottom: 1.25rem;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1.5rem;
-}
-
-.submit-btn {
-  border-radius: 50px;
-  padding: 0.5rem 1.75rem;
-}
-
-/* Plans Grid */
-.plans-grid {
-  margin-top: 1rem;
-}
-
-.plan-card {
-  height: 100%;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 118px;
+  padding: 12px 12px 12px 14px;
+  background: var(--oc-surface);
+  border: 1px solid var(--oc-border);
+  border-radius: var(--oc-radius);
+  cursor: pointer;
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-  margin-bottom: 1rem;
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.plan-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+.tc-card:hover,
+.tc-card:focus-visible {
+  border-color: var(--oc-pine);
 }
 
-.plan-card .card-header {
+/* The open dropdown must paint above neighbouring tiles. */
+.tc-card:focus-within {
+  z-index: 20;
+}
+
+.tc-card-unpaid {
+  background: var(--oc-saffron-tint);
+  border-color: #efd28c;
+}
+
+.tc-card-unpaid:hover {
+  border-color: var(--oc-saffron);
+}
+
+.tc-card-top {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.5rem;
-  background-color: white;
-  border-bottom: 1px solid #eee;
+  gap: 6px;
 }
 
-.plan-title {
+.tc-id {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tc-label {
+  font-size: 0.72rem;
   font-weight: 600;
+  color: var(--oc-ink-soft);
 }
 
-.tables-count {
-  border-radius: 50px;
-  padding: 0.25rem 0.75rem;
+.tc-number {
+  font-family: var(--oc-display-font);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--oc-ink);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.card-body {
-  padding: 1.5rem;
-}
-
-.plan-description {
-  color: #6c757d;
-  margin-bottom: 1.5rem;
-}
-
-.card-actions {
-  display: flex;
-  gap: 0.75rem; /* Creates consistent space between all items */
-  justify-content: flex-end; /* Aligns buttons to the right */
-  padding: 0.5rem 0; /* Optional: adds vertical spacing */
-}
-
-.action-btn {
-  width: 2rem;
-  height: 2rem;
-  display: flex;
+.tc-menu-toggle {
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--oc-ink-soft) !important;
+  flex-shrink: 0;
 }
 
-/* Empty State */
-.empty-state {
-  text-align: center;
-  padding: 2rem;
-  color: #6c757d;
+.tc-menu-toggle::after {
+  display: none;
 }
 
-.empty-state svg {
-  margin-bottom: 1rem;
-  color: #dee2e6;
+.tc-menu-toggle:hover,
+.tc-menu-toggle:focus {
+  background: rgba(16, 30, 24, 0.06) !important;
+  color: var(--oc-ink) !important;
 }
 
-/* Footer */
-.modal-footer {
-  background: #f8f9fa;
-  border-top: 1px solid #eee;
-  padding: 1rem 1.5rem;
-  position: sticky;
-  bottom: 0;
-  z-index: 1050;
-}
-
-.close-btn {
-  border-radius: 50px;
-  padding: 0.5rem 1.75rem;
-}
-
-/* Responsive Adjustments */
-@media (max-width: 768px) {
-  .modal-body-content {
-    padding: 1rem;
-  }
-
-  .create-plan-section,
-  .existing-plans-section {
-    padding: 1rem;
-  }
-
-  .plans-grid {
-    gap: 1rem;
-  }
-
-  .plan-card {
-    margin-bottom: 1rem;
-  }
-}
-/* Plan Card Styles */
-.plan-card {
-  transition: all 0.3s ease;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-.plan-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-}
-
-.plan-card .card-header {
+.tc-bill {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem 1.25rem;
-  background-color: #f8f9fa;
+  flex-direction: column;
+  gap: 1px;
 }
 
-.plan-title {
+.tc-amount {
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: #7a5100;
+  font-variant-numeric: tabular-nums;
+}
+
+.tc-sub {
+  font-size: 0.74rem;
+  color: #8a6a1f;
+}
+
+.tc-free {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
   font-weight: 600;
-  display: flex;
-  align-items: center;
+  color: var(--oc-ink-faint);
 }
 
-.tables-count {
-  font-size: 0.75rem;
-  padding: 0.25rem 0.5rem;
-}
-
-.card-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.action-btn {
-  width: 36px;
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.tc-free::before {
+  content: '';
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-}
-/* Add to your stylesheet if needed */
-.dropdown-toggle::after {
-  position: absolute;
-  right: 1rem;
-  top: 50%;
-  transform: translateY(-50%);
+  background: var(--oc-status-completed);
+  opacity: 0.6;
 }
 
-.card-img-wrapper {
-  height: 150px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media (max-width: 575.98px) {
+  .tl-floor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
+
 /* =========================================================================
-   Modal redesign (Scope B): Create Table, Move Orders, Manage Plans, Edit Plan
+   Modal redesign: Create Table, Move Orders, Manage Plans, Edit Plan
    All classes are namespaced with `tm-` (tables modal) to avoid collisions.
    ========================================================================= */
 
 /* ---- Shared modal chrome ---- */
 .tm-modal .modal-content {
   border-radius: 14px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--oc-border);
   overflow: hidden;
 }
 
@@ -369,8 +216,8 @@ plan modal CSS
   justify-content: space-between;
   gap: 12px;
   padding: 14px 20px;
-  border-bottom: 1px solid var(--cui-border-color, #d8dbe0);
-  background: #fff;
+  border-bottom: 1px solid var(--oc-border);
+  background: var(--oc-surface);
 }
 
 .tm-header-title {
@@ -379,13 +226,13 @@ plan modal CSS
   gap: 8px;
   font-size: 1.05rem;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   margin: 0;
 }
 
 .tm-header-sub {
   font-size: 0.8rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   margin-top: 2px;
 }
 
@@ -394,18 +241,18 @@ plan modal CSS
   background: transparent;
   font-size: 1.35rem;
   line-height: 1;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   padding: 0 4px;
   cursor: pointer;
 }
 
 .tm-close:hover {
-  color: #1a1a1a;
+  color: var(--oc-ink);
 }
 
 .tm-body {
   padding: 16px 20px;
-  background: #fff;
+  background: var(--oc-surface);
 }
 
 .tm-footer {
@@ -414,8 +261,8 @@ plan modal CSS
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  border-top: 1px solid var(--cui-border-color, #d8dbe0);
-  background: #fff;
+  border-top: 1px solid var(--oc-border);
+  background: var(--oc-surface);
 }
 
 .tm-footer-right {
@@ -433,14 +280,14 @@ plan modal CSS
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   font-weight: 600;
   margin-bottom: 6px;
 }
 
 .tm-hint {
   font-size: 0.78rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   margin-top: 4px;
 }
 
@@ -448,9 +295,9 @@ plan modal CSS
 .tm-list {
   max-height: 46vh;
   overflow-y: auto;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--oc-border);
   border-radius: 10px;
-  background: #fff;
+  background: var(--oc-surface);
   margin-top: 12px;
 }
 
@@ -471,7 +318,7 @@ plan modal CSS
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--cui-border-color, #eceef1);
+  border-bottom: 1px solid var(--oc-border);
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
@@ -480,12 +327,12 @@ plan modal CSS
   border-bottom: none;
 }
 .tm-row:hover {
-  background: #fafbfc;
+  background: var(--oc-surface-sunken);
 }
 
 .tm-row.is-selected {
-  background: rgba(13, 110, 253, 0.06);
-  box-shadow: inset 3px 0 0 0 var(--cui-primary, #0d6efd);
+  background: rgba(var(--cui-primary-rgb), 0.06);
+  box-shadow: inset 3px 0 0 0 var(--cui-primary);
 }
 
 .tm-row.is-disabled {
@@ -496,13 +343,13 @@ plan modal CSS
 .tm-row-title {
   font-weight: 600;
   font-size: 0.95rem;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   margin: 0 0 2px 0;
 }
 
 .tm-row-meta {
   font-size: 0.78rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
 }
 
 .tm-row-tag {
@@ -515,13 +362,13 @@ plan modal CSS
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  background: #e2e3e5;
-  color: #41464b;
+  background: var(--oc-surface-sunken);
+  color: var(--oc-ink-soft);
 }
 
 .tm-row-tag.is-current {
-  background: #cfe2ff;
-  color: #084298;
+  background: rgba(var(--cui-primary-rgb), 0.12);
+  color: var(--cui-primary);
 }
 
 /* ---- Manage Plans: two-column layout ---- */
@@ -536,7 +383,7 @@ plan modal CSS
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -562,10 +409,10 @@ plan modal CSS
 }
 
 .tm-plan-card {
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--oc-border);
   border-radius: 10px;
   padding: 12px 14px;
-  background: #fff;
+  background: var(--oc-surface);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 12px;
@@ -575,13 +422,13 @@ plan modal CSS
 .tm-plan-card-name {
   font-weight: 600;
   font-size: 0.95rem;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   margin: 0 0 2px 0;
 }
 
 .tm-plan-card-desc {
   font-size: 0.8rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   margin: 0;
 }
 
@@ -593,319 +440,46 @@ plan modal CSS
 .tm-plans-empty {
   text-align: center;
   padding: 32px 16px;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--oc-ink-soft);
   font-size: 0.9rem;
-  border: 1px dashed var(--cui-border-color, #d8dbe0);
+  border: 1px dashed var(--oc-border);
   border-radius: 10px;
 }
 
-/* ---- Responsive ---- */
-@media (max-width: 767.98px) {
-  .tl-header-top {
-    padding: 14px 16px 10px 16px;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .tl-top-right {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-
-  .tl-segments {
-    flex: 1 1 auto;
-  }
-
-  .tl-header-controls {
-    padding: 10px 16px 14px 16px;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .tl-controls-left {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-    gap: 8px;
-  }
-
-  .tl-search {
-    max-width: 100%;
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .tl-filter {
-    width: 100%;
-    flex: 1 1 auto;
-  }
-
-  .tl-filter select {
-    max-width: 100%;
-    flex: 1;
-  }
-
-  .tl-controls-right {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    width: 100%;
-  }
-
-  .tl-action-btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  /* If a third action button exists (Plans for superClients), it spans both columns */
-  .tl-controls-right > *:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Prevent overflow on any viewport */
-.tl-header,
-.tl-header-top,
-.tl-header-controls,
-.tl-controls-left,
-.tl-controls-right {
-  min-width: 0;
-  box-sizing: border-box;
-}
 /* =========================================================================
-   Tables / Takeaway header (tl- namespace)
+   Tables / Takeaway header — `tl-` namespace
    ========================================================================= */
 
-.tl-header-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px 12px 20px;
-  border-bottom: 1px solid var(--cui-border-color, #d8dbe0);
-  background: #fff;
-  flex-wrap: wrap;
-}
-
-.tl-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #1a1a1a;
-  margin: 0 0 2px 0;
-}
-
-.tl-subtitle {
-  font-size: 0.82rem;
-  color: var(--cui-secondary-color, #6c757d);
-}
-
-.tl-subtitle strong {
-  color: #1a1a1a;
-}
-
-.tl-top-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-left: auto;
-}
+/* Header wrapper — replaces CCardHeader so CoreUI's .card-header defaults
+   (flex, bg, padding) don't bleed into our layout. */
 
 /* Segmented control */
-.tl-segments {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
-  border-radius: 999px;
-  background: #f8f9fa;
-}
-
-.tl-segment {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: none;
-  background: transparent;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--cui-secondary-color, #6c757d);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.tl-segment.is-active {
-  background: var(--cui-primary, #0d6efd);
-  color: #fff;
-  box-shadow: 0 2px 6px rgba(13, 110, 253, 0.3);
-}
 
 .tl-paid-switch {
   margin-bottom: 0;
 }
 
 /* Controls row */
-.tl-header-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 20px 14px 20px;
-  background: #fff;
-  flex-wrap: wrap;
-}
-
-.tl-controls-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.tl-controls-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 
 /* Search */
-.tl-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
-  border-radius: 10px;
-  padding: 7px 12px;
-  background: #fff;
-  flex: 1 1 260px;
-  max-width: 320px;
-}
-
-.tl-search input {
-  border: none;
-  outline: none;
-  flex: 1;
-  font-size: 0.9rem;
-  background: transparent;
-}
-
-.tl-search-icon {
-  color: var(--cui-secondary-color, #6c757d);
-  flex-shrink: 0;
-}
 
 /* Filter */
-.tl-filter {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
-  border-radius: 10px;
-  padding: 0 12px;
-  background: #fff;
-  height: 38px;
-}
-
-.tl-filter-icon {
-  color: var(--cui-secondary-color, #6c757d);
-  flex-shrink: 0;
-}
-
-.tl-filter select {
-  border: none;
-  outline: none;
-  background: transparent;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: #1a1a1a;
-  cursor: pointer;
-  padding: 6px 0;
-  max-width: 180px;
-}
 
 /* Action buttons */
-.tl-action-btn {
-  display: inline-flex;
-  align-items: center;
-  font-weight: 600;
-  font-size: 0.88rem;
-}
 
-/* Responsive */
+/* Prevent overflow on any viewport */
+
+/* ---- Responsive ---- */
 @media (max-width: 767.98px) {
-  .tl-header-top {
-    padding: 14px 16px 10px 16px;
-  }
 
-  .tl-top-right {
-    width: 100%;
-    margin-left: 0;
-    justify-content: space-between;
-  }
-
-  .tl-header-controls {
-    padding: 10px 16px 14px 16px;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .tl-controls-left {
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
-  .tl-search {
-    max-width: 100%;
-    flex-basis: 100%;
-  }
-
-  .tl-filter {
-    flex: 1 1 auto;
-  }
-
-  .tl-filter select {
-    max-width: 100%;
-  }
-
-  .tl-controls-right {
-    width: 100%;
-    justify-content: flex-end;
-  }
-
-  .tl-action-btn {
-    flex: 1 1 0;
-    justify-content: center;
-  }
-}
-/* =========================================================================
-   Header wrapper — replaces CCardHeader for the tl-* header so CoreUI's
-   .card-header defaults (flex, bg, padding) don't bleed into our layout.
-   ========================================================================= */
-.tl-header {
-  display: block;
-  background: #fff;
-  border-bottom: 1px solid var(--cui-border-color, #d8dbe0);
-  border-top-left-radius: var(--cui-card-border-radius, 0.375rem);
-  border-top-right-radius: var(--cui-card-border-radius, 0.375rem);
-}
-
-/* Remove the redundant border on the first row since the wrapper handles it */
-.tl-header-top {
-  border-bottom: 1px solid var(--cui-border-color, #d8dbe0);
+  /* If a third action button exists (Plans for superClients), it spans both columns */
 }
 /* ---------- Table cards (new design) ---------- */
 .tl-card {
   display: flex;
   flex-direction: column;
   background: #fff;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   overflow: visible;
   cursor: pointer;
@@ -921,7 +495,7 @@ plan modal CSS
 .tl-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-  border-color: #cbd5e0;
+  border-color: var(--oc-border-strong);
 }
 
 .tl-card.is-busy {
@@ -939,8 +513,8 @@ plan modal CSS
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #f1f3f5;
-  color: #4a5568;
+  background: var(--oc-surface-sunken);
+  color: var(--oc-ink-soft);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -957,7 +531,7 @@ plan modal CSS
   min-width: 200px;
   padding: 6px;
   border-radius: 12px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 
@@ -975,7 +549,7 @@ plan modal CSS
 
 .tl-card-plan {
   font-size: 0.82rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   margin-bottom: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -991,12 +565,12 @@ plan modal CSS
 }
 
 .tl-card-orders {
-  color: #4a5568;
+  color: var(--oc-ink-soft);
   font-weight: 600;
 }
 
 .tl-card-total {
-  color: #1a1a1a;
+  color: var(--oc-ink);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -1010,7 +584,7 @@ plan modal CSS
 .tl-skeleton-card {
   height: 156px;
   border-radius: 12px;
-  background: linear-gradient(90deg, #f1f3f5 0%, #fafbfc 50%, #f1f3f5 100%);
+  background: linear-gradient(90deg, var(--oc-surface-sunken) 0%, var(--oc-surface-sunken) 50%, var(--oc-surface-sunken) 100%);
   background-size: 200% 100%;
   animation: tlShimmer 1.4s infinite linear;
 }
@@ -1028,20 +602,20 @@ plan modal CSS
 .tl-empty {
   padding: 48px 24px;
   text-align: center;
-  color: var(--cui-secondary-color, #6c757d);
-  border: 1px dashed var(--cui-border-color, #d8dbe0);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
+  border: 1px dashed var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   background: #fff;
 }
 
 .tl-empty svg {
   margin-bottom: 8px;
-  color: #c8ccd0;
+  color: var(--oc-border-strong);
 }
 
 .tl-empty-title {
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   margin-bottom: 4px;
 }
 
@@ -1074,7 +648,7 @@ plan modal CSS
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 10px;
   padding: 0 10px;
   background: #fff;
@@ -1086,12 +660,12 @@ plan modal CSS
   outline: none;
   background: transparent;
   font-size: 0.85rem;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   cursor: pointer;
 }
 
 .tl-date-sep {
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -1112,7 +686,7 @@ plan modal CSS
 
 /* ── Page wrapper ────────────────────────────────────────── */
 .tl-page {
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 16px;
   overflow: hidden;
   background: #fff;
@@ -1124,7 +698,7 @@ plan modal CSS
   justify-content: space-between;
   gap: 16px;
   padding: 20px 24px 16px 24px;
-  border-bottom: 1px solid var(--cui-border-color, #eef0f3);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-border));
   flex-wrap: wrap;
 }
 
@@ -1135,14 +709,14 @@ plan modal CSS
 .tl-page-title {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--oc-ink);
   margin: 0 0 4px 0;
   letter-spacing: -0.01em;
 }
 
 .tl-page-subtitle {
   font-size: 0.85rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   margin: 0;
 }
 
@@ -1156,7 +730,7 @@ plan modal CSS
 /* ── Dine-in / Takeaway switch ───────────────────────────── */
 .tl-switch {
   display: inline-flex;
-  background: #f1f3f5;
+  background: var(--oc-surface-sunken);
   border-radius: 999px;
   padding: 3px;
 }
@@ -1168,7 +742,7 @@ plan modal CSS
   padding: 8px 16px;
   border: none;
   background: transparent;
-  color: #475569;
+  color: var(--oc-ink-soft);
   font-size: 0.85rem;
   font-weight: 600;
   border-radius: 999px;
@@ -1186,12 +760,12 @@ plan modal CSS
 }
 
 .tl-switch-btn:hover {
-  color: #0f172a;
+  color: var(--oc-ink);
 }
 
 .tl-switch-btn.is-active {
   background: #fff;
-  color: #0f172a;
+  color: var(--oc-ink);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -1207,8 +781,8 @@ plan modal CSS
   justify-content: space-between;
   gap: 12px;
   padding: 14px 24px;
-  background: #fafbfc;
-  border-bottom: 1px solid var(--cui-border-color, #eef0f3);
+  background: var(--oc-surface-sunken);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-border));
   flex-wrap: wrap;
 }
 
@@ -1233,7 +807,7 @@ plan modal CSS
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 10px;
   padding: 0 12px;
   background: #fff;
@@ -1252,15 +826,15 @@ plan modal CSS
   flex: 1;
   font-size: 0.88rem;
   background: transparent;
-  color: #0f172a;
+  color: var(--oc-ink);
 }
 
 .tl-search input::placeholder {
-  color: #94a3b8;
+  color: var(--oc-ink-faint);
 }
 
 .tl-search-icon {
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   flex-shrink: 0;
 }
 
@@ -1269,7 +843,7 @@ plan modal CSS
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 10px;
   padding: 0 12px;
   background: #fff;
@@ -1282,21 +856,21 @@ plan modal CSS
   background: transparent;
   font-size: 0.88rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--oc-ink);
   cursor: pointer;
   padding: 6px 0;
   max-width: 180px;
 }
 
 .tl-select-icon {
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   flex-shrink: 0;
 }
 
 /* Segmented range pills */
 .tl-segmented {
   display: inline-flex;
-  background: #f1f3f5;
+  background: var(--oc-surface-sunken);
   border-radius: 999px;
   padding: 3px;
 }
@@ -1308,7 +882,7 @@ plan modal CSS
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--oc-ink-soft);
   cursor: pointer;
   transition:
     background-color 0.15s ease,
@@ -1318,12 +892,12 @@ plan modal CSS
 }
 
 .tl-segmented-btn:hover {
-  color: #0f172a;
+  color: var(--oc-ink);
 }
 
 .tl-segmented-btn.is-active {
   background: #fff;
-  color: #0f172a;
+  color: var(--oc-ink);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -1348,7 +922,7 @@ plan modal CSS
   gap: 10px;
   padding: 12px 24px;
   background: #fff;
-  border-bottom: 1px solid var(--cui-border-color, #eef0f3);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-border));
   flex-wrap: wrap;
 }
 
@@ -1356,7 +930,7 @@ plan modal CSS
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 10px;
   padding: 0 12px;
   background: #fff;
@@ -1368,17 +942,17 @@ plan modal CSS
   outline: none;
   background: transparent;
   font-size: 0.88rem;
-  color: #0f172a;
+  color: var(--oc-ink);
   cursor: pointer;
 }
 
 .tl-date-icon {
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   flex-shrink: 0;
 }
 
 .tl-date-sep {
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -1398,7 +972,7 @@ plan modal CSS
 .tl-card {
   position: relative;
   background: #fff;
-  border: 1px solid var(--cui-border-color, #e2e8f0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 14px;
   overflow: visible;
   cursor: pointer;
@@ -1414,12 +988,12 @@ plan modal CSS
 .tl-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
-  border-color: #cbd5e0;
+  border-color: var(--oc-border-strong);
 }
 
 .tl-card:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
+  box-shadow: 0 0 0 3px rgba(26, 90, 68, 0.2);
 }
 
 .tl-card.is-busy {
@@ -1455,7 +1029,7 @@ plan modal CSS
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #f1f3f5;
+  background: var(--oc-surface-sunken);
   color: #334155;
   display: inline-flex;
   align-items: center;
@@ -1503,7 +1077,7 @@ plan modal CSS
   border-radius: 8px !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: #94a3b8 !important;
+  color: var(--oc-ink-faint) !important;
 
   /* Layout for the icon inside */
   display: inline-flex;
@@ -1523,8 +1097,8 @@ plan modal CSS
 
 .tl-card-menu-btn:hover,
 .tl-card-menu-btn:focus {
-  background: #f1f3f5 !important;
-  color: #0f172a !important;
+  background: var(--oc-surface-sunken) !important;
+  color: var(--oc-ink) !important;
   box-shadow: none !important;
   outline: none;
 }
@@ -1538,7 +1112,7 @@ plan modal CSS
   min-width: 200px;
   padding: 6px;
   border-radius: 12px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
   /* Absolute z-index on top of the parent's z-index to win against any
      CoreUI .dropdown-menu stacking that might be present on the page. */
@@ -1565,7 +1139,7 @@ plan modal CSS
 
 .tl-card-plan {
   font-size: 0.82rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1580,12 +1154,12 @@ plan modal CSS
 }
 
 .tl-card-orders {
-  color: #475569;
+  color: var(--oc-ink-soft);
   font-weight: 600;
 }
 
 .tl-card-total {
-  color: #0f172a;
+  color: var(--oc-ink);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -1607,7 +1181,7 @@ plan modal CSS
 .tl-skeleton-card {
   min-height: 130px;
   border-radius: 14px;
-  background: linear-gradient(90deg, #f1f3f5 0%, #fafbfc 50%, #f1f3f5 100%);
+  background: linear-gradient(90deg, var(--oc-surface-sunken) 0%, var(--oc-surface-sunken) 50%, var(--oc-surface-sunken) 100%);
   background-size: 200% 100%;
   animation: tlShimmer 1.4s infinite linear;
 }
@@ -1625,8 +1199,8 @@ plan modal CSS
 .tl-empty {
   padding: 56px 24px;
   text-align: center;
-  color: var(--cui-secondary-color, #6c757d);
-  border: 1px dashed var(--cui-border-color, #d8dbe0);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
+  border: 1px dashed var(--cui-border-color, var(--oc-border));
   border-radius: 14px;
   background: #fff;
 }
@@ -1636,16 +1210,16 @@ plan modal CSS
   height: 64px;
   margin: 0 auto 16px auto;
   border-radius: 999px;
-  background: #f8fafc;
+  background: var(--oc-surface-sunken);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #94a3b8;
+  color: var(--oc-ink-faint);
 }
 
 .tl-empty-title {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--oc-ink);
   margin-bottom: 4px;
   font-size: 1rem;
 }
@@ -1666,7 +1240,7 @@ plan modal CSS
 
 .tm-modal .modal-content {
   border-radius: 14px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   overflow: hidden;
 }
 
@@ -1675,7 +1249,7 @@ plan modal CSS
   align-items: center;
   gap: 12px;
   padding: 16px 20px;
-  border-bottom: 1px solid var(--cui-border-color, #eef0f3);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-border));
   background: #fff;
 }
 
@@ -1684,7 +1258,7 @@ plan modal CSS
   height: 40px;
   border-radius: 10px;
   background: #eff6ff;
-  color: #0d6efd;
+  color: var(--oc-pine);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1707,13 +1281,13 @@ plan modal CSS
   gap: 8px;
   font-size: 1rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--oc-ink);
   margin: 0;
 }
 
 .tm-header-sub {
   font-size: 0.8rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   margin-top: 2px;
 }
 
@@ -1722,7 +1296,7 @@ plan modal CSS
   background: transparent;
   font-size: 1.4rem;
   line-height: 1;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   padding: 4px 8px;
   cursor: pointer;
   border-radius: 6px;
@@ -1730,8 +1304,8 @@ plan modal CSS
 }
 
 .tm-close:hover {
-  background: #f1f3f5;
-  color: #0f172a;
+  background: var(--oc-surface-sunken);
+  color: var(--oc-ink);
 }
 
 .tm-body {
@@ -1744,8 +1318,8 @@ plan modal CSS
   justify-content: flex-end;
   gap: 8px;
   padding: 14px 20px;
-  border-top: 1px solid var(--cui-border-color, #eef0f3);
-  background: #fafbfc;
+  border-top: 1px solid var(--cui-border-color, var(--oc-border));
+  background: var(--oc-surface-sunken);
 }
 
 .tm-field {
@@ -1757,14 +1331,14 @@ plan modal CSS
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   font-weight: 700;
   margin-bottom: 6px;
 }
 
 .tm-hint {
   font-size: 0.78rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   margin-top: 6px;
 }
 
@@ -1772,7 +1346,7 @@ plan modal CSS
 .tm-list {
   max-height: 46vh;
   overflow-y: auto;
-  border: 1px solid var(--cui-border-color, #e2e8f0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 10px;
   background: #fff;
   margin-top: 14px;
@@ -1784,7 +1358,7 @@ plan modal CSS
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border-bottom: 1px solid #eef0f3;
+  border-bottom: 1px solid var(--oc-border);
   cursor: pointer;
   transition: background-color 0.12s ease;
 }
@@ -1794,24 +1368,24 @@ plan modal CSS
 }
 
 .tm-row:hover {
-  background: #fafbfc;
+  background: var(--oc-surface-sunken);
 }
 
 .tm-row.is-selected {
-  background: rgba(13, 110, 253, 0.06);
-  box-shadow: inset 3px 0 0 0 #0d6efd;
+  background: rgba(26, 90, 68, 0.06);
+  box-shadow: inset 3px 0 0 0 var(--oc-pine);
 }
 
 .tm-row-title {
   font-weight: 600;
   font-size: 0.9rem;
-  color: #0f172a;
+  color: var(--oc-ink);
   margin: 0 0 2px 0;
 }
 
 .tm-row-meta {
   font-size: 0.78rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
 }
 
 .tm-row-tag {
@@ -1823,13 +1397,13 @@ plan modal CSS
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: #e2e8f0;
-  color: #475569;
+  background: var(--oc-border);
+  color: var(--oc-ink-soft);
 }
 
 .tm-row.is-selected .tm-row-tag {
-  background: #cfe2ff;
-  color: #084298;
+  background: var(--oc-pine-tint);
+  color: var(--oc-pine-deep);
 }
 
 /* Plans modal layout */
@@ -1850,7 +1424,7 @@ plan modal CSS
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -1865,7 +1439,7 @@ plan modal CSS
 }
 
 .tm-plan-card {
-  border: 1px solid var(--cui-border-color, #e2e8f0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   padding: 14px 16px;
   background: #fff;
@@ -1878,13 +1452,13 @@ plan modal CSS
 .tm-plan-card-name {
   font-weight: 700;
   font-size: 0.92rem;
-  color: #0f172a;
+  color: var(--oc-ink);
   margin: 0 0 2px 0;
 }
 
 .tm-plan-card-desc {
   font-size: 0.8rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   margin: 0 0 8px 0;
 }
 
@@ -1893,7 +1467,7 @@ plan modal CSS
   padding: 2px 8px;
   border-radius: 999px;
   background: #eff6ff;
-  color: #084298;
+  color: var(--oc-pine-deep);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -1907,9 +1481,9 @@ plan modal CSS
 .tm-plans-empty {
   text-align: center;
   padding: 32px 16px;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   font-size: 0.88rem;
-  border: 1px dashed var(--cui-border-color, #d8dbe0);
+  border: 1px dashed var(--cui-border-color, var(--oc-border));
   border-radius: 10px;
 }
 
@@ -1992,7 +1566,7 @@ plan modal CSS
   border-radius: 8px !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: #94a3b8 !important;
+  color: var(--oc-ink-faint) !important;
 
   display: inline-flex;
   align-items: center;
@@ -2011,8 +1585,8 @@ plan modal CSS
 
 .tl-card-menu-btn:hover,
 .tl-card-menu-btn:focus {
-  background: #f1f3f5 !important;
-  color: #0f172a !important;
+  background: var(--oc-surface-sunken) !important;
+  color: var(--oc-ink) !important;
   box-shadow: none !important;
   outline: none;
 }
@@ -2025,7 +1599,7 @@ plan modal CSS
   min-width: 200px;
   padding: 6px;
   border-radius: 12px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
   z-index: 1050 !important;
   position: absolute;
@@ -2045,7 +1619,7 @@ plan modal CSS
 .oc-card {
   position: relative;
   background: #fff;
-  border: 1px solid var(--cui-border-color, #e2e8f0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 14px;
   overflow: hidden;
   display: flex;
@@ -2060,7 +1634,7 @@ plan modal CSS
 .oc-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
-  border-color: #cbd5e0;
+  border-color: var(--oc-border-strong);
 }
 
 /* Status accent stripe on the left */
@@ -2070,7 +1644,7 @@ plan modal CSS
   top: 0;
   bottom: 0;
   width: 4px;
-  background: var(--oc-accent, #0d6efd);
+  background: var(--oc-accent, var(--oc-pine));
 }
 
 /* ── Head ─────────────────────────────────────────────────── */
@@ -2080,7 +1654,7 @@ plan modal CSS
   justify-content: space-between;
   gap: 10px;
   padding: 14px 14px 10px 18px;
-  border-bottom: 1px solid #f1f3f5;
+  border-bottom: 1px solid var(--oc-surface-sunken);
 }
 
 .oc-head-left {
@@ -2098,20 +1672,20 @@ plan modal CSS
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 700;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
 }
 
 .oc-order-value {
   font-size: 1rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--oc-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .oc-status-text {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--oc-accent, #0d6efd);
+  color: var(--oc-accent, var(--oc-pine));
   margin-top: 2px;
 }
 
@@ -2128,7 +1702,7 @@ plan modal CSS
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #cbd5e0;
+  background: var(--oc-border-strong);
   flex-shrink: 0;
   margin-right: 2px;
   transition: background-color 0.15s ease;
@@ -2143,14 +1717,14 @@ plan modal CSS
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
 }
 .oc-printer-dot.is-disabled {
-  background: #cbd5e0;
+  background: var(--oc-border-strong);
 }
 .oc-printer-dot.is-connecting {
   background: #f59e0b;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
 }
 .oc-printer-dot.is-disconnected {
-  background: #cbd5e0;
+  background: var(--oc-border-strong);
 }
 
 /* Icon buttons */
@@ -2158,10 +1732,10 @@ plan modal CSS
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 1px solid var(--cui-border-color, #e2e8f0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 8px;
   background: #fff;
-  color: #475569;
+  color: var(--oc-ink-soft);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2178,8 +1752,8 @@ plan modal CSS
 }
 
 .oc-icon-btn:hover {
-  background: #f1f3f5;
-  color: #0f172a;
+  background: var(--oc-surface-sunken);
+  color: var(--oc-ink);
 }
 
 .oc-icon-btn.is-pay {
@@ -2214,7 +1788,7 @@ plan modal CSS
 
 .oc-body:focus-visible {
   outline: none;
-  background: #fafbfc;
+  background: var(--oc-surface-sunken);
 }
 
 /* Meta row */
@@ -2237,21 +1811,21 @@ plan modal CSS
 }
 
 .oc-pill-type.is-to-go {
-  background: #cfe2ff;
-  color: #084298;
+  background: var(--oc-pine-tint);
+  color: var(--oc-pine-deep);
 }
 .oc-pill-type.is-delivery {
-  background: #e2e8f0;
+  background: var(--oc-border);
   color: #334155;
 }
 .oc-pill-type.is-dine-in {
-  background: #f1f3f5;
-  color: #4a5568;
+  background: var(--oc-surface-sunken);
+  color: var(--oc-ink-soft);
 }
 
 .oc-time {
   font-size: 0.78rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   font-variant-numeric: tabular-nums;
 }
 
@@ -2267,21 +1841,21 @@ plan modal CSS
   border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #4a5568;
+  color: var(--oc-ink-soft);
   cursor: pointer;
   text-align: left;
   transition: background-color 0.12s ease;
 }
 
 .oc-products-toggle:hover {
-  background: #f8f9fa;
-  color: #0f172a;
+  background: var(--oc-surface-sunken);
+  color: var(--oc-ink);
 }
 
 .oc-products-toggle svg {
   width: 12px;
   height: 12px;
-  color: #94a3b8;
+  color: var(--oc-ink-faint);
   flex-shrink: 0;
 }
 
@@ -2291,7 +1865,7 @@ plan modal CSS
   flex-direction: column;
   gap: 4px;
   padding: 4px 10px 8px 10px;
-  border-left: 2px solid #f1f3f5;
+  border-left: 2px solid var(--oc-surface-sunken);
   margin-left: 2px;
   /* Cap height; scroll if more than ~6 products */
   max-height: 220px;
@@ -2316,7 +1890,7 @@ plan modal CSS
 }
 
 .oc-product-name {
-  color: #1a1a1a;
+  color: var(--oc-ink);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2324,7 +1898,7 @@ plan modal CSS
 }
 
 .oc-product-price {
-  color: #1a1a1a;
+  color: var(--oc-ink);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2350,7 +1924,7 @@ plan modal CSS
 /* Original price (struck through) before the discounted one */
 .oc-product-price-original {
   text-decoration: line-through;
-  color: #94a3b8;
+  color: var(--oc-ink-faint);
   font-weight: 500;
   font-size: 0.78rem;
   margin-right: 6px;
@@ -2358,7 +1932,7 @@ plan modal CSS
 
 .oc-product-price-final {
   font-weight: 700;
-  color: #0f172a;
+  color: var(--oc-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2370,7 +1944,7 @@ plan modal CSS
   gap: 8px;
   padding-top: 10px;
   margin-top: auto;
-  border-top: 1px dashed #e2e8f0;
+  border-top: 1px dashed var(--oc-border);
 }
 
 .oc-total-label {
@@ -2378,26 +1952,26 @@ plan modal CSS
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-weight: 700;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
 }
 
 .oc-total-value {
   font-size: 1.15rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--oc-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .oc-total-unit {
   font-size: 0.78rem;
   font-weight: 700;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
 }
 
 /* ── Payment modal ────────────────────────────────────────── */
 .oc-modal .modal-content {
   border-radius: 14px;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   overflow: hidden;
 }
 
@@ -2409,8 +1983,8 @@ plan modal CSS
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #fafbfc;
-  border: 1px solid #eef0f3;
+  background: var(--oc-surface-sunken);
+  border: 1px solid var(--oc-border);
 }
 
 .oc-modal-summary-label {
@@ -2418,13 +1992,13 @@ plan modal CSS
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 700;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
 }
 
 .oc-modal-summary-value {
   font-size: 1.1rem;
   font-weight: 800;
-  color: #0f172a;
+  color: var(--oc-ink);
   font-variant-numeric: tabular-nums;
 }
 
