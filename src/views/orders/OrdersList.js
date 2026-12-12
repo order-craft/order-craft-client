@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { CCard, CCardBody, CButton, CSpinner, CProgress } from '@coreui/react'
+import { CButton, CSpinner, CProgress } from '@coreui/react'
 import { BaseUrl } from '../../helpers/BaseUrl'
 import axios from 'axios'
 import { io } from 'socket.io-client'
@@ -15,7 +15,6 @@ import {
   cilInfo,
   cilListRich,
   cilReload,
-  cilFilter,
   cilTrash,
   cilChevronBottom,
   cilChevronTop,
@@ -27,6 +26,7 @@ import { formatDistanceToNow } from 'date-fns'
 import './OrdersList.css'
 import { useToast } from '../../components/toast/ToastProvider'
 import { useAuth } from '../../context/AuthContext'
+import { getDateLocale } from '../../helpers/dateLocale'
 
 // ─────────────────────────────────────────────────────────────
 // Flow helpers — mirror the server-side state machine
@@ -118,11 +118,31 @@ const OrdersList = () => {
   const [statusFlowEnabled, setStatusFlowEnabled] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [expandedRows, setExpandedRows] = useState({})
+  // Board (kanban by status) or list (tabs). Remembered per device; the board
+  // is the default on wide screens, the list on phones and small tablets.
+  const [view, setView] = useState(() => {
+    try {
+      const saved = localStorage.getItem('oc.orders.view')
+      if (saved === 'board' || saved === 'list') return saved
+    } catch {
+      /* storage unavailable */
+    }
+    return typeof window !== 'undefined' && window.innerWidth >= 1100 ? 'board' : 'list'
+  })
+  const chooseView = (v) => {
+    setView(v)
+    try {
+      localStorage.setItem('oc.orders.view', v)
+    } catch {
+      /* storage unavailable */
+    }
+  }
 
   // ── Hooks ──────────────────────────────────────────────────
   const token = GetToken()
   const t = useSelector((state) => state.language)
   const Language = translations[t]
+  const dateLocale = getDateLocale(t)
   const { role, staffRole, orderFlow } = useAuth()
   const effectiveRole = role === 'superClient' ? 'superClient' : staffRole || 'both'
   const { showToast } = useToast()
@@ -507,12 +527,9 @@ const OrdersList = () => {
     setExpandedRows((prev) => ({ ...prev, [orderId]: !prev[orderId] }))
   }
 
-  // ── Row renderer ───────────────────────────────────────────
-  const renderOrderRow = (order) => {
-    if (!order) return null
-
-    const products = order.products || []
-    const totalPrice = products
+  // ── Shared order bits (used by the list rows and the board cards) ──
+  const orderTotal = (order) =>
+    (order.products || [])
       .reduce((sum, item) => {
         const product = item.product || {}
         const price = typeof product.price === 'number' ? product.price : 0
@@ -523,60 +540,73 @@ const OrdersList = () => {
       }, 0)
       .toFixed(2)
 
+  const orderTitle = (order) =>
+    order.table
+      ? `${Language.table || 'Table'} ${order.table.number}`
+      : `${
+          order.orderType === 'to-go' ? Language.togo || 'To-go' : Language.delivery || 'Delivery'
+        }${order.orderNumber ? ` #${order.orderNumber}` : ''}`
+
+  const actionLabel = (to) => {
+    if (to === 'preparing') return Language.startPreparing || 'Start preparing'
+    if (to === 'ready') return Language.markReady || 'Mark ready'
+    if (to === 'delivered') return Language.markDelivered || 'Mark delivered'
+    if (to === 'completed') return Language.moveToCompleted || 'Completed'
+    if (to === 'cancelled') return Language.cancelOrder || 'Cancel'
+    return to
+  }
+
+  const actionIcon = (to) => {
+    if (to === 'preparing') return cilFire
+    if (to === 'ready') return cilCheckCircle
+    if (to === 'delivered') return cilCheckCircle
+    if (to === 'completed') return cilCheckCircle
+    if (to === 'cancelled') return cilBan
+    return cilInfo
+  }
+
+  const renderStatusButtons = (order, actions) =>
+    actions.length > 0 ? (
+      <>
+        {actions.map((a) => (
+          <CButton
+            key={a.to}
+            color={a.kind === 'danger' ? 'danger' : a.kind === 'info' ? 'info' : 'success'}
+            variant={a.kind === 'danger' ? 'outline' : undefined}
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (a.to === 'cancelled') {
+                cancelOrder(order._id)
+              } else {
+                updateOrderStatus(order._id, a.to)
+              }
+            }}
+            disabled={loading}
+          >
+            {loading ? (
+              <CSpinner size="sm" />
+            ) : (
+              <>
+                <CIcon icon={actionIcon(a.to)} className="me-1" />
+                {actionLabel(a.to)}
+              </>
+            )}
+          </CButton>
+        ))}
+      </>
+    ) : null
+
+  // ── Row renderer ───────────────────────────────────────────
+  const renderOrderRow = (order) => {
+    if (!order) return null
+
+    const products = order.products || []
+    const totalPrice = orderTotal(order)
     const isExpanded = !!expandedRows[order._id]
     const duration = currentStatusDuration(order)
-
     const actions = nextActionsFor(order, effectiveRole, tenantFlow)
-
-    const actionLabel = (to) => {
-      if (to === 'preparing') return Language.startPreparing || 'Start preparing'
-      if (to === 'ready') return Language.markReady || 'Mark ready'
-      if (to === 'delivered') return Language.markDelivered || 'Mark delivered'
-      if (to === 'completed') return Language.moveToCompleted || 'Completed'
-      if (to === 'cancelled') return Language.cancelOrder || 'Cancel'
-      return to
-    }
-
-    const actionIcon = (to) => {
-      if (to === 'preparing') return cilFire
-      if (to === 'ready') return cilCheckCircle
-      if (to === 'delivered') return cilCheckCircle
-      if (to === 'completed') return cilCheckCircle
-      if (to === 'cancelled') return cilBan
-      return cilInfo
-    }
-
-    const statusButtons =
-      actions.length > 0 ? (
-        <>
-          {actions.map((a) => (
-            <CButton
-              key={a.to}
-              color={a.kind === 'danger' ? 'danger' : a.kind === 'info' ? 'info' : 'success'}
-              variant={a.kind === 'danger' ? 'outline' : undefined}
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation()
-                if (a.to === 'cancelled') {
-                  cancelOrder(order._id)
-                } else {
-                  updateOrderStatus(order._id, a.to)
-                }
-              }}
-              disabled={loading}
-            >
-              {loading ? (
-                <CSpinner size="sm" />
-              ) : (
-                <>
-                  <CIcon icon={actionIcon(a.to)} className="me-1" />
-                  {actionLabel(a.to)}
-                </>
-              )}
-            </CButton>
-          ))}
-        </>
-      ) : null
+    const statusButtons = renderStatusButtons(order, actions)
 
     return (
       <React.Fragment key={order._id}>
@@ -590,13 +620,7 @@ const OrdersList = () => {
           <div className="ol-row-main">
             <div className="ol-row-title">
               <CIcon icon={cilListRich} />
-              {order.table
-                ? `${Language.table || 'Table'} ${order.table.number}`
-                : `${
-                    order.orderType === 'to-go'
-                      ? Language.togo || 'To-go'
-                      : Language.delivery || 'Delivery'
-                  }${order.orderNumber ? ` #${order.orderNumber}` : ''}`}
+              {orderTitle(order)}
               <span className={`ol-pill ${statusPillClass(order.status)}`}>
                 {getStatusIcon(order.status)}
                 {statusLabel(order.status)}
@@ -619,6 +643,7 @@ const OrdersList = () => {
               <span>
                 {formatDistanceToNow(new Date(order.timestamp || order.createdAt), {
                   addSuffix: true,
+                  locale: dateLocale,
                 })}
               </span>
             </div>
@@ -787,124 +812,288 @@ const OrdersList = () => {
     )
   }
 
+  // ── Board ──────────────────────────────────────────────────
+  // The board shows the live flow side by side. Cancelled orders stay in the
+  // list view, reachable from the link under the board.
+  const BOARD_LANE_LIMIT = 12
+  const boardLanes = tabs.filter((tab) => tab.status !== 'cancelled')
+  const ordersForLane = (status) => filteredOrders.filter((o) => o.status === status)
+  const cancelledCount = getTabCount('cancelled')
+  const cancelledTab = tabs.find((tab) => tab.status === 'cancelled')
+
+  const renderBoardCard = (order) => {
+    const products = order.products || []
+    const duration = currentStatusDuration(order)
+    const actions = nextActionsFor(order, effectiveRole, tenantFlow)
+    const readyAt = order.status === 'ready' ? order.statusTimestamps?.ready : null
+    return (
+      <article
+        key={order._id}
+        className={`ob-card ${updatedOrders[order._id] ? 'is-new' : ''}`}
+        data-status={statusPillClass(order.status)}
+      >
+        <header className="ob-card-head">
+          <span className="ob-card-title">{orderTitle(order)}</span>
+          <span className="ob-card-total">{orderTotal(order)} TND</span>
+        </header>
+        <div className="ob-card-meta">
+          <span>
+            {formatDistanceToNow(new Date(order.timestamp || order.createdAt), {
+              addSuffix: true,
+              locale: dateLocale,
+            })}
+          </span>
+          {duration && (
+            <span className="ob-card-dur">
+              <CIcon icon={cilClock} width={12} />
+              {duration}
+            </span>
+          )}
+          {updatedOrders[order._id] && (
+            <span className="ob-card-new">{Language.updated || 'New'}</span>
+          )}
+        </div>
+        <ul className="ob-card-items">
+          {products.slice(0, 5).map((item, idx) => (
+            <li key={idx}>
+              <b>{item.quantity || 0}×</b>
+              <span>
+                {(item.product?.name || item.name || Language.unknownProduct || '—').trim()}
+                {item.notes && <em> — {item.notes}</em>}
+              </span>
+            </li>
+          ))}
+          {products.length > 5 && (
+            <li className="ob-card-more">
+              +{products.length - 5} {Language.items || 'items'}
+            </li>
+          )}
+        </ul>
+        {order.comment && <p className="ob-card-comment">“{order.comment}”</p>}
+        {(order.preparedBy || order.deliveredBy || readyAt) && (
+          <div className="ob-card-handoff">
+            {order.preparedBy && (
+              <span>
+                <CIcon icon={cilUser} width={12} />
+                {Language.preparedBy || 'Prepared by'}{' '}
+                <strong>{order.preparedBy?.fullName || order.preparedBy?.name || '—'}</strong>
+              </span>
+            )}
+            {readyAt && (
+              <span>
+                <CIcon icon={cilInbox} width={12} />
+                {Language.readySince || 'Ready for'}:{' '}
+                <strong>
+                  {formatDuration(Math.max(0, Date.now() - new Date(readyAt).getTime()))}
+                </strong>
+              </span>
+            )}
+            {order.deliveredBy && (
+              <span>
+                <CIcon icon={cilUser} width={12} />
+                {Language.deliveredBy || 'Delivered by'}{' '}
+                <strong>{order.deliveredBy?.fullName || order.deliveredBy?.name || '—'}</strong>
+              </span>
+            )}
+          </div>
+        )}
+        {actions.length > 0 && (
+          <div className="ob-card-actions">{renderStatusButtons(order, actions)}</div>
+        )}
+      </article>
+    )
+  }
+
   // ── Final render ───────────────────────────────────────────
   return (
-    <>
-      <CCard className="mb-4">
-        <div className="ol-header">
-          <div className="ol-header-top">
-            <div>
-              <h5 className="ol-title">
-                <CIcon icon={cilListRich} className="me-2" />
-                {Language.orders || 'Orders'}
-              </h5>
-              <div className="ol-subtitle">
-                <strong>{filteredOrders.length}</strong>{' '}
-                {filteredOrders.length === 1 ? 'order' : 'orders'}
-                {' · '}
-                <strong>
-                  {filteredOrders.filter((o) => o.status === 'cancelled').length}
-                </strong>{' '}
-                cancelled
-              </div>
-            </div>
-
-            <div className="ol-top-right">
-              <div className="ol-search">
-                <CIcon icon={cilSearch} className="ol-search-icon" />
-                <input
-                  type="text"
-                  placeholder={Language.searchByTableNumber || 'Search table / order #'}
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
-
-              <div className="ol-select">
-                <CIcon icon={cilFilter} className="ol-select-icon" />
-                <select
-                  value={timeFilter}
-                  onChange={(e) => setTimeFilter(e.target.value)}
-                  aria-label="Time filter"
-                >
-                  <option value="today">{Language.today || 'Today'}</option>
-                  <option value="thisWeek">{Language.thisWeek || 'This week'}</option>
-                  <option value="all">{Language.allTime || 'All time'}</option>
-                </select>
-              </div>
-
-              <CButton
-                color="primary"
-                className="ol-refresh"
-                onClick={fetchOrders}
-                disabled={loading}
-                aria-label="Refresh"
-              >
-                <CIcon icon={cilReload} />
-              </CButton>
-            </div>
+    <div className="op">
+      {/* ---- Toolbar: what you're looking at, then how to narrow it ---- */}
+      <div className="oc-toolbar op-toolbar">
+        <div className="oc-toolbar-group">
+          <div className="oc-seg" role="group" aria-label="Service type">
+            <button
+              type="button"
+              className={!onlyTakeawayDelivery ? 'is-active' : ''}
+              onClick={() => setOnlyTakeawayDelivery(false)}
+              aria-pressed={!onlyTakeawayDelivery}
+            >
+              {Language.tables || 'Dine-in'}
+            </button>
+            <button
+              type="button"
+              className={onlyTakeawayDelivery ? 'is-active' : ''}
+              onClick={() => setOnlyTakeawayDelivery(true)}
+              aria-pressed={onlyTakeawayDelivery}
+            >
+              {Language.takeawayDeliveryOnly || 'Takeaway / Delivery'}
+            </button>
           </div>
 
-          <div className="ol-header-top" style={{ paddingTop: 0 }}>
-            <div className="d-flex gap-2 flex-wrap align-items-center">
-              <CButton
-                color={!onlyTakeawayDelivery ? 'primary' : 'secondary'}
-                variant={!onlyTakeawayDelivery ? undefined : 'outline'}
-                size="sm"
-                onClick={() => setOnlyTakeawayDelivery(false)}
-              >
-                {Language.tables || 'Dine-in'}
-              </CButton>
-              <CButton
-                color={onlyTakeawayDelivery ? 'primary' : 'secondary'}
-                variant={onlyTakeawayDelivery ? undefined : 'outline'}
-                size="sm"
-                onClick={() => setOnlyTakeawayDelivery(true)}
-              >
-                {Language.takeawayDeliveryOnly || 'Takeaway / Delivery'}
-              </CButton>
-            </div>
+          {onlyTakeawayDelivery ? (
+            <select
+              className="oc-select"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              aria-label="Order type"
+            >
+              <option value="all">{Language.allTypes || 'All types'}</option>
+              <option value="to-go">{Language.togo || 'To-go'}</option>
+              <option value="delivery">{Language.delivery || 'Delivery'}</option>
+            </select>
+          ) : (
+            <select
+              className="oc-select"
+              value={selectedPlanFilter}
+              onChange={(e) => setSelectedPlanFilter(e.target.value)}
+              aria-label="Area"
+            >
+              <option value="all">{Language.allPlans || 'All areas'}</option>
+              {availablePlans.map((plan) => (
+                <option key={plan._id} value={plan._id}>
+                  {plan.name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
 
-            <div className="ol-top-right">
-              {onlyTakeawayDelivery ? (
-                <div className="ol-select">
-                  <CIcon icon={cilFilter} className="ol-select-icon" />
-                  <select
-                    value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value)}
-                    aria-label="Order type"
-                  >
-                    <option value="all">{Language.allTypes || 'All types'}</option>
-                    <option value="to-go">{Language.togo || 'To-go'}</option>
-                    <option value="delivery">{Language.delivery || 'Delivery'}</option>
-                  </select>
-                </div>
-              ) : (
-                <div className="ol-select">
-                  <CIcon icon={cilFilter} className="ol-select-icon" />
-                  <select
-                    value={selectedPlanFilter}
-                    onChange={(e) => setSelectedPlanFilter(e.target.value)}
-                    aria-label="Plan"
-                  >
-                    <option value="all">{Language.allPlans || 'All plans'}</option>
-                    {availablePlans.map((plan) => (
-                      <option key={plan._id} value={plan._id}>
-                        {plan.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-            </div>
+        <div className="oc-toolbar-group">
+          <label className="oc-search">
+            <CIcon icon={cilSearch} width={15} />
+            <input
+              type="text"
+              placeholder={Language.searchByTableNumber || 'Search table / order #'}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              aria-label="Search"
+            />
+          </label>
+
+          <select
+            className="oc-select"
+            value={timeFilter}
+            onChange={(e) => setTimeFilter(e.target.value)}
+            aria-label="Time filter"
+          >
+            <option value="today">{Language.today || 'Today'}</option>
+            <option value="thisWeek">{Language.thisWeek || 'This week'}</option>
+            <option value="all">{Language.allTime || 'All time'}</option>
+          </select>
+
+          <div className="oc-seg op-seg-view" role="group" aria-label="View">
+            <button
+              type="button"
+              className={view === 'board' ? 'is-active' : ''}
+              onClick={() => chooseView('board')}
+              aria-pressed={view === 'board'}
+            >
+              {Language.viewBoard || 'Board'}
+            </button>
+            <button
+              type="button"
+              className={view === 'list' ? 'is-active' : ''}
+              onClick={() => chooseView('list')}
+              aria-pressed={view === 'list'}
+            >
+              {Language.viewList || 'List'}
+            </button>
           </div>
 
+          <button
+            type="button"
+            className="op-icon-btn"
+            onClick={fetchOrders}
+            disabled={loading}
+            aria-label="Refresh"
+            title="Refresh"
+          >
+            <CIcon icon={cilReload} />
+          </button>
+        </div>
+      </div>
+
+      <div className="oc-summary">
+        <span>
+          <strong>{filteredOrders.length}</strong>{' '}
+          {filteredOrders.length === 1
+            ? Language.hmOrder || 'order'
+            : Language.hmOrders || 'orders'}
+        </span>
+        {cancelledCount > 0 && (
+          <span>
+            <strong>{cancelledCount}</strong> {Language.cancelled || 'cancelled'}
+          </span>
+        )}
+        {loading && orders.length > 0 && <CSpinner size="sm" color="primary" />}
+      </div>
+
+      {loading && orders.length === 0 ? (
+        <div className="oc-panel oc-empty">
+          <CSpinner color="primary" size="sm" />
+          <span className="oc-empty-body">{Language.loadingOrders || 'Loading orders…'}</span>
+        </div>
+      ) : view === 'board' ? (
+        <>
+          <div className="ob-board" style={{ '--ob-lanes': boardLanes.length }}>
+            {boardLanes.map((lane) => {
+              const laneOrders = ordersForLane(lane.status)
+              return (
+                <section key={lane.key} className="ob-lane" data-lane={lane.status}>
+                  <header className="ob-lane-head">
+                    <span className="ob-lane-title">
+                      <CIcon icon={lane.icon} />
+                      {lane.label}
+                    </span>
+                    <span className="ob-lane-count">{laneOrders.length}</span>
+                  </header>
+                  <div className="ob-lane-body">
+                    {laneOrders.length === 0 ? (
+                      <p className="ob-lane-empty">
+                        {Language.obEmptyLane || 'Nothing here right now.'}
+                      </p>
+                    ) : (
+                      laneOrders.slice(0, BOARD_LANE_LIMIT).map(renderBoardCard)
+                    )}
+                    {laneOrders.length > BOARD_LANE_LIMIT && (
+                      <button
+                        type="button"
+                        className="ob-lane-more"
+                        onClick={() => {
+                          setActiveKey(lane.key)
+                          chooseView('list')
+                        }}
+                      >
+                        +{laneOrders.length - BOARD_LANE_LIMIT}{' '}
+                        {Language.obMore || 'more — open in list'}
+                      </button>
+                    )}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
+          {cancelledCount > 0 && cancelledTab && (
+            <button
+              type="button"
+              className="oc-link op-cancelled-link"
+              onClick={() => {
+                setActiveKey(cancelledTab.key)
+                chooseView('list')
+              }}
+            >
+              {cancelledCount} {Language.obCancelled || 'cancelled orders'}
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="oc-panel op-list-panel">
           <div className="ol-tabs" role="tablist">
             {tabs.map((tab) => (
               <button
                 key={tab.key}
                 type="button"
                 role="tab"
+                aria-selected={safeActiveKey === tab.key}
                 className={`ol-tab ${safeActiveKey === tab.key ? 'is-active' : ''}`}
                 onClick={() => setActiveKey(tab.key)}
               >
@@ -914,27 +1103,27 @@ const OrdersList = () => {
               </button>
             ))}
           </div>
-        </div>
 
-        <CCardBody>
-          {loading && visibleOrders.length === 0 ? (
-            <div className="text-center py-5">
-              <CSpinner color="primary" />
-              <div className="mt-3">{Language.loadingOrders || 'Loading orders...'}</div>
-            </div>
-          ) : visibleOrders.length === 0 ? (
-            <div className="ol-empty">
-              <CIcon icon={cilInfo} size="xl" />
-              <div className="ol-empty-title">{Language.noOrdersInTab || 'No orders here'}</div>
-              <div className="ol-empty-body">
+          {visibleOrders.length === 0 ? (
+            <div className="oc-empty">
+              <span className="oc-empty-icon">
+                <CIcon icon={cilInfo} />
+              </span>
+              <span className="oc-empty-title">{Language.noOrdersInTab || 'No orders here'}</span>
+              <span className="oc-empty-body">
                 {Language.noOrdersInTabHint || 'New orders will appear as they come in.'}
-              </div>
+              </span>
             </div>
           ) : (
             <>
-              {safeTab?.status === 'cancelled' && visibleOrders.length > 0 && (
-                <div className="d-flex justify-content-end mb-3">
-                  <CButton color="danger" onClick={deleteAllCancelledOrders}>
+              {safeTab?.status === 'cancelled' && (
+                <div className="op-list-actions">
+                  <CButton
+                    color="danger"
+                    variant="outline"
+                    size="sm"
+                    onClick={deleteAllCancelledOrders}
+                  >
                     <CIcon icon={cilTrash} className="me-1" />
                     {Language.deleteAll || 'Delete all cancelled'}
                   </CButton>
@@ -943,7 +1132,7 @@ const OrdersList = () => {
 
               {/* Ready queue banner — visible only in the "ready" tab.
                   This is the deliverer's "what do I need to pick up next" view. */}
-              {safeTab?.status === 'ready' && visibleOrders.length > 0 && (
+              {safeTab?.status === 'ready' && (
                 <div className="ol-ready-queue">
                   <div className="ol-ready-queue-head">
                     <div className="ol-ready-queue-title">
@@ -962,15 +1151,7 @@ const OrdersList = () => {
                         : null
                       return (
                         <div className="ol-ready-queue-row" key={o._id}>
-                          <div className="ol-ready-queue-label">
-                            {o.table
-                              ? `${Language.table || 'Table'} ${o.table.number}`
-                              : `${
-                                  o.orderType === 'to-go'
-                                    ? Language.togo || 'To-go'
-                                    : Language.delivery || 'Delivery'
-                                }${o.orderNumber ? ` #${o.orderNumber}` : ''}`}
-                          </div>
+                          <div className="ol-ready-queue-label">{orderTitle(o)}</div>
                           <div className="ol-ready-queue-time">
                             {elapsed != null
                               ? `${formatDuration(elapsed)} ${Language.readySince || 'ready'}`
@@ -996,9 +1177,9 @@ const OrdersList = () => {
               <div className="ol-list">{visibleOrders.map(renderOrderRow)}</div>
             </>
           )}
-        </CCardBody>
-      </CCard>
-    </>
+        </div>
+      )}
+    </div>
   )
 }
 
