@@ -91,14 +91,10 @@
   padding: 18px 20px 20px 20px;
 }
 
-@media (min-width: 640px) {
+/* Columns follow the space the panel actually has (sidebar open or not) */
+@media (min-width: 576px) {
   .pd-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 992px) {
-  .pd-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   }
 }
 
@@ -128,7 +124,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #eef0f3;
+  background: var(--oc-surface-sunken);
   overflow: hidden;
 }
 
@@ -470,5 +466,37 @@
   }
   .pd-modal-footer {
     padding: 12px 16px;
+  }
+}
+
+/* Phones: compact horizontal product cards (thumb left, details right) */
+@media (max-width: 575.98px) {
+  .pd-grid {
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+  .pd-card {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  .pd-image-wrap {
+    grid-row: 1 / span 2;
+    width: 88px;
+    height: 100%;
+    min-height: 88px;
+    aspect-ratio: auto;
+  }
+  .pd-card .pd-body {
+    padding: 10px 12px 4px;
+  }
+  .pd-card .pd-actions {
+    grid-column: 2;
+    padding: 4px 12px 10px;
+    border-top: none;
+  }
+  .pd-card .pd-actions-left {
+    white-space: nowrap;
+    gap: 6px;
   }
 }
