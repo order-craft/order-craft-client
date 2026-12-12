@@ -209,8 +209,7 @@ const RevenuePerProductPerDay = () => {
                 style={{
                   textAlign: 'right',
                   fontVariantNumeric: 'tabular-nums',
-                  color:
-                    maxDay > 0 && t === maxDay ? 'var(--oc-status-completed)' : '#17201c',
+                  color: maxDay > 0 && t === maxDay ? 'var(--oc-status-completed)' : '#17201c',
                 }}
               >
                 {t > 0 ? Number(t || 0).toFixed(2) : '—'}{' '}

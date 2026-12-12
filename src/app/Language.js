@@ -1069,7 +1069,8 @@ const translations = {
     takeawayRangeHint: 'Pick a range',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
-    stUncoveredHint: "No active deliverer is assigned to these tables. Give someone the whole venue, their plan or the table itself.",
+    stUncoveredHint:
+      'No active deliverer is assigned to these tables. Give someone the whole venue, their plan or the table itself.',
     hmReadyToServe: 'ready to serve',
     statusWaiting: 'Waiting',
     loginPitch: 'Every order, from table to kitchen, in one calm view.',
@@ -2325,7 +2326,8 @@ const translations = {
     takeawayRangeHint: 'Choisir une plage',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
-    stUncoveredHint: "Aucun livreur actif n’est affecté à ces tables. Donnez à quelqu’un tout l’établissement, son plan ou la table elle-même.",
+    stUncoveredHint:
+      'Aucun livreur actif n’est affecté à ces tables. Donnez à quelqu’un tout l’établissement, son plan ou la table elle-même.',
     hmReadyToServe: 'prêtes à servir',
     statusWaiting: 'En attente',
     loginPitch: 'Chaque commande, de la table à la cuisine, en une vue sereine.',
@@ -3609,7 +3611,8 @@ const translations = {
     takeawayRangeHint: 'Scegli un intervallo',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
-    stUncoveredHint: "Nessun addetto alla consegna attivo è assegnato a questi tavoli. Assegna a qualcuno l’intero locale, la sua sala o il tavolo stesso.",
+    stUncoveredHint:
+      'Nessun addetto alla consegna attivo è assegnato a questi tavoli. Assegna a qualcuno l’intero locale, la sua sala o il tavolo stesso.',
     hmReadyToServe: 'pronti da servire',
     statusWaiting: 'In attesa',
     loginPitch: "Ogni ordine, dal tavolo alla cucina, in un'unica vista.",
