@@ -81,7 +81,7 @@ const UsersTable = () => {
         axios.get(`${BaseUrl}/tables/get/plans`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get(`${BaseUrl}/tables/all`, {
+        axios.get(`${BaseUrl}/tables`, {
           headers: { Authorization: `Bearer ${token}` },
         }),
       ])
