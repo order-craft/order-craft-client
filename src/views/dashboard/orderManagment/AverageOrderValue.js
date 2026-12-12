@@ -273,7 +273,7 @@ const AverageOrderValue = () => {
             style={{
               fontSize: '0.78rem',
               fontWeight: 700,
-              color: '#6c757d',
+              color: '#5e6963',
               whiteSpace: 'nowrap',
             }}
           >
@@ -292,11 +292,11 @@ const AverageOrderValue = () => {
               background: 'transparent',
               fontSize: '0.88rem',
               fontWeight: 600,
-              color: '#1a1a1a',
+              color: '#17201c',
               textAlign: 'right',
             }}
           />
-          <span style={{ fontSize: '0.78rem', color: '#6c757d' }}>TND</span>
+          <span style={{ fontSize: '0.78rem', color: '#5e6963' }}>TND</span>
         </div>
       </div>
 

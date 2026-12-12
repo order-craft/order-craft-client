@@ -10,7 +10,7 @@ import translations from '../../../app/Language'
 import './orderManagement.css'
 
 const SLICE_COLORS = [
-  '#0d6efd',
+  '#1a5a44',
   '#198754',
   '#0dcaf0',
   '#ffc107',
@@ -19,7 +19,7 @@ const SLICE_COLORS = [
   '#fd7e14',
   '#20c997',
   '#dc3545',
-  '#6c757d',
+  '#5e6963',
 ]
 const toLocalISO = (d) => {
   const yyyy = d.getFullYear()
@@ -341,7 +341,7 @@ const TableDashboard = () => {
                         <span
                           style={{
                             fontWeight: isTop ? 700 : 500,
-                            color: isTop ? '#d97706' : '#1a1a1a',
+                            color: isTop ? '#d97706' : '#17201c',
                           }}
                         >
                           {Language.Table || 'Table'} {row.tableNumber}
@@ -360,7 +360,7 @@ const TableDashboard = () => {
                           className="om-bar-fill"
                           style={{
                             width: `${pct}%`,
-                            background: isTop ? '#ffc107' : '#0d6efd',
+                            background: isTop ? '#ffc107' : '#1a5a44',
                           }}
                         />
                       </div>
@@ -436,7 +436,7 @@ const TableDashboard = () => {
                         </span>
                         <span
                           style={{
-                            color: '#6c757d',
+                            color: '#5e6963',
                             fontVariantNumeric: 'tabular-nums',
                           }}
                         >

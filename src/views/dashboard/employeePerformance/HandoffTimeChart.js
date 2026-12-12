@@ -107,7 +107,7 @@ const HandoffTimeChart = () => {
 
         <div className="em-card-header-right">
           <div className="em-date">
-            <CIcon icon={cilCalendar} style={{ color: '#6c757d' }} />
+            <CIcon icon={cilCalendar} style={{ color: '#5e6963' }} />
             <input
               type="date"
               value={startDate}
@@ -185,7 +185,7 @@ const HandoffTimeChart = () => {
                     className="em-bar-block-seg"
                     style={{
                       width: `${widthPct}%`,
-                      background: isSlow ? '#f59e0b' : '#0d6efd',
+                      background: isSlow ? '#f59e0b' : '#1a5a44',
                     }}
                   />
                 </div>

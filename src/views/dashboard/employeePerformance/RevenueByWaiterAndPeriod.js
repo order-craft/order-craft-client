@@ -167,7 +167,7 @@ const RevenueByWaiterAndPeriod = () => {
       {/* ---------- Filters row ---------- */}
       <div className="em-filters">
         <div className="em-date" style={{ minWidth: 200 }}>
-          <CIcon icon={cilUser} style={{ color: '#6c757d' }} />
+          <CIcon icon={cilUser} style={{ color: '#5e6963' }} />
           <select
             value={selectedWaiter}
             onChange={(e) => setSelectedWaiter(e.target.value)}
@@ -177,7 +177,7 @@ const RevenueByWaiterAndPeriod = () => {
               outline: 'none',
               background: 'transparent',
               fontSize: '0.88rem',
-              color: '#1a1a1a',
+              color: '#17201c',
               cursor: 'pointer',
               width: '100%',
             }}
@@ -193,7 +193,7 @@ const RevenueByWaiterAndPeriod = () => {
 
         <div className="em-date-group">
           <div className="em-date">
-            <CIcon icon={cilCalendar} style={{ color: '#6c757d' }} />
+            <CIcon icon={cilCalendar} style={{ color: '#5e6963' }} />
             <input
               type="date"
               value={startDate}

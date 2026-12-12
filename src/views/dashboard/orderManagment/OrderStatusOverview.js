@@ -98,7 +98,7 @@ const STATUS_TONES = {
   },
   default: {
     pill: { background: '#e2e3e5', color: '#41464b' },
-    bar: '#6c757d',
+    bar: '#5e6963',
     icon: cilInfo,
   },
   ready: {
@@ -112,8 +112,8 @@ const STATUS_TONES = {
     icon: cilCheckCircle,
   },
   placed: {
-    pill: { background: '#cfe2ff', color: '#084298' },
-    bar: '#0d6efd',
+    pill: { background: '#e4eee9', color: '#0f3227' },
+    bar: '#1a5a44',
     icon: cilClock,
   },
 }

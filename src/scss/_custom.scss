@@ -1154,6 +1154,20 @@ h3,
   gap: 2px;
   border-radius: 10px;
   background: #e7eae4;
+  /* Never wider than the screen: extra options scroll sideways on phones */
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.oc-seg::-webkit-scrollbar {
+  display: none;
+}
+
+.oc-seg button {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .oc-seg button {

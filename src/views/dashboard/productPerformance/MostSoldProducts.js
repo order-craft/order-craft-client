@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux'
 import translations from '../../../app/Language'
 import './productPerformance.css'
 
-const RANK_COLORS = ['#d4a017', '#94a3b8', '#b45309'] // gold, silver, bronze
+const RANK_COLORS = ['#d4a017', '#8d968f', '#b45309'] // gold, silver, bronze
 
 const MostSoldProducts = () => {
   const token = GetToken()
@@ -122,7 +122,7 @@ const MostSoldProducts = () => {
                           className="pp-bar-fill"
                           style={{
                             width: `${pct}%`,
-                            background: '#0d6efd',
+                            background: '#1a5a44',
                           }}
                         />
                       </div>

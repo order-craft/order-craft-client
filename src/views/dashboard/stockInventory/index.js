@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react'
-import { CContainer, CCard, CCardBody, CSpinner } from '@coreui/react'
+import { CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilHome, cilList, cilRestaurant } from '@coreui/icons'
+import { cilHome, cilLayers, cilList, cilRestaurant } from '@coreui/icons'
+import DashboardSectionHeader from '../../../components/DashboardSectionHeader'
 import RecipesTab from './RecipesTab'
 import RawMaterialsTab from './RawMaterialsTab'
 import InventoryTab from './InventoryTab'
@@ -71,74 +72,65 @@ const StockInventory = () => {
   ]
 
   return (
-    <CContainer fluid className="py-4">
-      <CCard className="mb-4">
-        <div className="si-header">
-          <div className="si-header-top">
-            <div>
-              <h5 className="si-title">
-                <CIcon icon={cilHome} />
-                {Language.stockInventory || 'Stock Inventory'}
-              </h5>
-              <div className="si-subtitle">
-                {Language.manageInventorySubtitle ||
-                  'Manage your raw materials, track stock, and build recipes.'}
-                .
-              </div>
-            </div>
-          </div>
-
-          <div className="si-tabs" role="tablist">
-            {tabs.map(({ key, title, icon }) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                className={`si-tab ${activeTab === key ? 'is-active' : ''}`}
-                onClick={() => setActiveTab(key)}
-              >
-                <CIcon icon={icon} />
-                {title}
-                {counts[key] != null && <span className="si-tab-count">{counts[key]}</span>}
-              </button>
-            ))}
-          </div>
+    <div className="oc-stack">
+      <DashboardSectionHeader
+        icon={cilLayers}
+        accent="#1a5a44"
+        title={Language.navInventory || Language.stockInventory || 'Inventory'}
+        subtitle={
+          Language.manageInventorySubtitle ||
+          'Manage your raw materials, track stock, and build recipes.'
+        }
+      />
+      <div className="oc-toolbar">
+        <div className="oc-seg si-switch" role="tablist" aria-label={Language.stockInventory}>
+          {tabs.map(({ key, title, icon }) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === key}
+              className={activeTab === key ? 'is-active' : ''}
+              onClick={() => setActiveTab(key)}
+            >
+              <CIcon icon={icon} width={15} />
+              {title}
+              {counts[key] != null && <span className="oc-seg-count">{counts[key]}</span>}
+            </button>
+          ))}
         </div>
+        {loading && <CSpinner color="primary" size="sm" />}
+      </div>
 
-        <CCardBody>
-          {loading && (
-            <div className="text-center p-4">
-              <CSpinner color="primary" size="sm" />
-            </div>
-          )}
-
-          {activeTab === 'raw-materials' && (
-            <RawMaterialsTab
-              activeTab={activeTab}
-              apiCall={apiCall}
-              showAlert={showAlert}
-              reportCount={reportRawCount}
-            />
-          )}
-          {activeTab === 'inventory' && (
-            <InventoryTab
-              activeTab={activeTab}
-              apiCall={apiCall}
-              showAlert={showAlert}
-              reportCount={reportInventoryCount}
-            />
-          )}
-          {activeTab === 'recipes' && (
-            <RecipesTab
-              activeTab={activeTab}
-              apiCall={apiCall}
-              showAlert={showAlert}
-              reportCount={reportRecipeCount}
-            />
-          )}
-        </CCardBody>
-      </CCard>
-    </CContainer>
+      {activeTab === 'raw-materials' && (
+        <div className="oc-panel si-tab-panel">
+          <RawMaterialsTab
+            activeTab={activeTab}
+            apiCall={apiCall}
+            showAlert={showAlert}
+            reportCount={reportRawCount}
+          />
+        </div>
+      )}
+      {activeTab === 'inventory' && (
+        <InventoryTab
+          activeTab={activeTab}
+          apiCall={apiCall}
+          showAlert={showAlert}
+          reportCount={reportInventoryCount}
+        />
+      )}
+      {activeTab === 'recipes' && (
+        <div className="oc-panel si-tab-panel">
+          <RecipesTab
+            activeTab={activeTab}
+            apiCall={apiCall}
+            showAlert={showAlert}
+            reportCount={reportRecipeCount}
+          />
+        </div>
+      )}
+    </div>
   )
 }
 

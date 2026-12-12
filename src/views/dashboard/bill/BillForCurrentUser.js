@@ -141,7 +141,7 @@ const BillForCurrentUser = ({ className }) => {
                   className="bill-tx-progress-fill"
                   style={{
                     width: `${Math.min(paidPct, 100)}%`,
-                    background: paidPct >= 100 ? '#198754' : '#0d6efd',
+                    background: paidPct >= 100 ? '#198754' : '#1a5a44',
                   }}
                 />
               </div>

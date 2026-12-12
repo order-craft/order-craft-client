@@ -87,7 +87,7 @@ const PreppedVsDelivered = () => {
 
         <div className="em-card-header-right">
           <div className="em-date">
-            <CIcon icon={cilCalendar} style={{ color: '#6c757d' }} />
+            <CIcon icon={cilCalendar} style={{ color: '#5e6963' }} />
             <input
               type="date"
               value={startDate}

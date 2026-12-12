@@ -116,7 +116,7 @@ const AverageProcessingTime = () => {
           <div className="om-stat-label">
             <CIcon icon={opts.icon} /> {opts.label}
           </div>
-          <div className="om-stat-value" style={{ color: '#a0aec0', fontSize: '1rem' }}>
+          <div className="om-stat-value" style={{ color: '#8d968f', fontSize: '1rem' }}>
             —
           </div>
           <div className="om-stat-hint">
@@ -210,7 +210,7 @@ const AverageProcessingTime = () => {
             key: 'r2d',
             label: Language.processingReadyToDelivered || 'Delivery',
             icon: cilArrowRight,
-            barColor: '#0d6efd',
+            barColor: '#1a5a44',
           })}
           {renderMetricCard(data.pendingToDelivered, {
             key: 'p2d',
@@ -229,7 +229,7 @@ const AverageProcessingTime = () => {
             key: 'pl2d',
             label: Language.processingPlacedToDelivered || 'Delivery',
             icon: cilArrowRight,
-            barColor: '#0d6efd',
+            barColor: '#1a5a44',
           })}
         </div>
       )

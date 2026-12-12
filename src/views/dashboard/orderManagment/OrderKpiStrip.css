@@ -24,7 +24,7 @@
 /* Individual tile */
 .om-kpi {
   background: #fff;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   padding: 14px 16px;
   display: flex;
@@ -41,7 +41,7 @@
 }
 
 .om-kpi.is-clickable:hover {
-  border-color: #cbd5e0;
+  border-color: var(--oc-border-strong);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -63,7 +63,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 700;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
 }
 
 .om-kpi-label svg {
@@ -76,13 +76,13 @@
   font-size: 1.6rem;
   font-weight: 800;
   line-height: 1.05;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   font-variant-numeric: tabular-nums;
   margin-top: auto;
 }
 
 .om-kpi-value.is-primary {
-  color: #0d6efd;
+  color: var(--oc-pine);
 }
 .om-kpi-value.is-success {
   color: #198754;
@@ -97,13 +97,13 @@
 .om-kpi-value .om-kpi-unit {
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   margin-left: 2px;
 }
 
 .om-kpi-hint {
   font-size: 0.72rem;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   line-height: 1.4;
   margin-top: 2px;
 }
@@ -113,15 +113,15 @@
   grid-column: 1 / -1;
   padding: 24px;
   text-align: center;
-  color: var(--cui-secondary-color, #6c757d);
+  color: var(--cui-secondary-color, var(--oc-ink-soft));
   background: #fff;
-  border: 1px dashed var(--cui-border-color, #d8dbe0);
+  border: 1px dashed var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   font-size: 0.88rem;
 }
 
 .om-kpi-empty svg {
-  color: #c8ccd0;
+  color: var(--oc-border-strong);
   margin-bottom: 8px;
 }
 /* =========================================================================
@@ -131,7 +131,7 @@
 /* ── Exceptions panel ─────────────────────────────────────── */
 .om-exceptions {
   background: #fff;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   margin-bottom: 20px;
   overflow: hidden;
@@ -147,7 +147,7 @@
   align-items: center;
   gap: 8px;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--cui-border-color, #eef0f3);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-border));
 }
 
 .om-exceptions.is-clear .om-exceptions-head {
@@ -157,7 +157,7 @@
 .om-exceptions-title {
   font-weight: 800;
   font-size: 0.95rem;
-  color: #1a1a1a;
+  color: var(--oc-ink);
 }
 
 .om-exceptions.is-clear .om-exceptions-title {
@@ -176,13 +176,13 @@
 
 .om-exceptions-hint {
   font-size: 0.82rem;
-  color: #6c757d;
+  color: var(--oc-ink-soft);
   margin-left: auto;
 }
 
 .om-exceptions-group {
   padding: 12px 18px;
-  border-bottom: 1px solid var(--cui-border-color, #f1f3f5);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-surface-sunken));
 }
 
 .om-exceptions-group:last-child {
@@ -194,7 +194,7 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   font-weight: 700;
-  color: #6c757d;
+  color: var(--oc-ink-soft);
   margin-bottom: 8px;
 }
 
@@ -205,8 +205,8 @@
   align-items: center;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #fafbfc;
-  border: 1px solid #eef0f3;
+  background: var(--oc-surface-sunken);
+  border: 1px solid var(--oc-border);
   margin-bottom: 6px;
   font-size: 0.85rem;
   cursor: pointer;
@@ -214,7 +214,7 @@
 }
 
 .om-exceptions-row:hover {
-  background: #f4f6f8;
+  background: var(--oc-surface-sunken);
 }
 
 .om-exceptions-row:last-child {
@@ -223,7 +223,7 @@
 
 .om-exceptions-row-main {
   min-width: 0;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -232,7 +232,7 @@
 
 .om-exceptions-row-meta {
   font-size: 0.78rem;
-  color: #6c757d;
+  color: var(--oc-ink-soft);
   white-space: nowrap;
 }
 
@@ -261,7 +261,7 @@
 /* ── Staff on duty ────────────────────────────────────────── */
 .om-staff-duty {
   background: #fff;
-  border: 1px solid var(--cui-border-color, #d8dbe0);
+  border: 1px solid var(--cui-border-color, var(--oc-border));
   border-radius: 12px;
   margin-bottom: 20px;
   overflow: hidden;
@@ -272,19 +272,19 @@
   align-items: center;
   gap: 8px;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--cui-border-color, #eef0f3);
+  border-bottom: 1px solid var(--cui-border-color, var(--oc-border));
 }
 
 .om-staff-duty-title {
   font-weight: 800;
   font-size: 0.95rem;
-  color: #1a1a1a;
+  color: var(--oc-ink);
 }
 
 .om-staff-duty-title svg {
   width: 16px;
   height: 16px;
-  color: #0d6efd;
+  color: var(--oc-pine);
 }
 
 .om-staff-duty-list {
@@ -298,7 +298,7 @@
   gap: 10px;
   align-items: center;
   padding: 10px 18px;
-  border-bottom: 1px solid #f1f3f5;
+  border-bottom: 1px solid var(--oc-surface-sunken);
 }
 
 .om-staff-duty-row:last-child {
@@ -309,7 +309,7 @@
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  background: #0d6efd;
+  background: var(--oc-pine);
   color: #fff;
   display: flex;
   align-items: center;
@@ -323,7 +323,7 @@
   background: #d97706;
 }
 .om-staff-duty-avatar.is-deliverer {
-  background: #0d6efd;
+  background: var(--oc-pine);
 }
 .om-staff-duty-avatar.is-both {
   background: #198754;
@@ -336,7 +336,7 @@
 .om-staff-duty-name {
   font-weight: 700;
   font-size: 0.9rem;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -347,7 +347,7 @@
 
 .om-staff-duty-meta {
   font-size: 0.75rem;
-  color: #6c757d;
+  color: var(--oc-ink-soft);
   margin-top: 2px;
 }
 
@@ -355,7 +355,7 @@
   display: flex;
   gap: 10px;
   font-size: 0.78rem;
-  color: #4a5568;
+  color: var(--oc-ink-soft);
 }
 
 .om-staff-duty-stat {
@@ -367,7 +367,7 @@
 
 .om-staff-duty-stat-value {
   font-weight: 800;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -375,7 +375,7 @@
   font-size: 0.65rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6c757d;
+  color: var(--oc-ink-soft);
   font-weight: 600;
 }
 
@@ -411,17 +411,17 @@
 .om-staff-duty-empty {
   padding: 32px 20px;
   text-align: center;
-  color: #6c757d;
+  color: var(--oc-ink-soft);
 }
 
 .om-staff-duty-empty svg {
-  color: #c8ccd0;
+  color: var(--oc-border-strong);
   margin-bottom: 8px;
 }
 
 .om-staff-duty-empty-title {
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--oc-ink);
   margin-bottom: 2px;
 }
 

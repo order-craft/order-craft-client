@@ -96,7 +96,7 @@ const DailyRevenuePerWaiter = () => {
     info: '#0dcaf0',
     warning: '#ffc107',
     danger: '#dc3545',
-    default: '#6c757d',
+    default: '#5e6963',
   }
 
   const isEmpty = !loading && !error && revenueData.length === 0
@@ -116,7 +116,7 @@ const DailyRevenuePerWaiter = () => {
 
         <div className="em-card-header-right">
           <div className="em-date">
-            <CIcon icon={cilCalendar} style={{ color: '#6c757d' }} />
+            <CIcon icon={cilCalendar} style={{ color: '#5e6963' }} />
             <input
               type="date"
               value={date}
