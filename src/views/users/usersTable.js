@@ -1,33 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  CButton,
-  CCard,
-  CCardBody,
-  CModal,
-  CFormCheck,
-  CFormInput,
-  CFormSwitch,
-  CSpinner,
-} from '@coreui/react'
+import { CButton, CModal, CFormCheck, CFormInput, CFormSwitch, CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import {
-  cilSearch,
-  cilPlus,
-  cilPencil,
-  cilTrash,
-  cilPeople,
-  cilWarning,
-  cilFilter,
-} from '@coreui/icons'
+import { cilSearch, cilPlus, cilPencil, cilTrash, cilPeople } from '@coreui/icons'
 import { useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { BaseUrl } from '../../helpers/BaseUrl'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
+import { ACCENTS } from '../../helpers/palette'
 import './users.css'
 import { useToast } from '../../components/toast/ToastProvider'
 
-const avatarPalette = ['#0d6efd', '#6610f2', '#d63384', '#fd7e14', '#198754', '#20c997', '#0dcaf0']
+const avatarPalette = ACCENTS
 const colorFor = (id) => {
   let h = 0
   const s = String(id || '')
@@ -36,6 +20,7 @@ const colorFor = (id) => {
 }
 
 const ROLE_KEYS = ['preparer', 'deliverer', 'both']
+const idStr = (v) => String(v?._id || v || '')
 
 const UsersTable = () => {
   const t = useSelector((state) => state.language)
@@ -53,6 +38,7 @@ const UsersTable = () => {
   // ── Filters ──────────────────────────────────────────────
   const [searchQuery, setSearchQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
+  const [showUncovered, setShowUncovered] = useState(false)
 
   // ── Toggle loading per user ──────────────────────────────
   const [busyIds, setBusyIds] = useState(new Set())
@@ -132,6 +118,31 @@ const UsersTable = () => {
   }, [clients, searchQuery, roleFilter])
 
   const totalActive = clients.filter((c) => c.verified).length
+
+  const roleCount = (r) => clients.filter((c) => (c.staffRole || 'both') === r).length
+  const activeOf = (roles) =>
+    clients.filter((c) => c.verified && roles.includes(c.staffRole || 'both')).length
+  const prepCount = activeOf(['preparer', 'both'])
+  const deliverCount = activeOf(['deliverer', 'both'])
+
+  // Tables no active deliverer covers (same union rule as the backend:
+  // no plans and no tables = whole venue; otherwise plan OR table match).
+  const uncoveredTables = useMemo(() => {
+    const servers = clients.filter(
+      (c) => c.verified && ['deliverer', 'both'].includes(c.staffRole || 'both'),
+    )
+    if (servers.length === 0) return tables
+    const planSet = new Set()
+    const tableSet = new Set()
+    for (const s of servers) {
+      const p = s.assignedPlanIds || []
+      const t = s.assignedTableIds || []
+      if (p.length === 0 && t.length === 0) return []
+      p.forEach((id) => planSet.add(idStr(id)))
+      t.forEach((id) => tableSet.add(idStr(id)))
+    }
+    return tables.filter((tb) => !tableSet.has(idStr(tb)) && !planSet.has(idStr(tb.plan)))
+  }, [clients, tables])
 
   const getRolePill = (role) => {
     const map = {
@@ -335,160 +346,230 @@ const UsersTable = () => {
   }
 
   // ── Render ───────────────────────────────────────────────
+  const roleLabel = (r) =>
+    r === 'preparer'
+      ? Language.staffRolePreparer || 'Preparer'
+      : r === 'deliverer'
+        ? Language.staffRoleDeliverer || 'Deliverer'
+        : Language.staffRoleBoth || 'Both'
+
   return (
     <>
-      <CCard className="mb-4">
-        <div className="ut-header">
-          <div className="ut-header-inner">
-            <div className="ut-header-left">
-              <h5 className="ut-title">{Language.users || 'Waiters'}</h5>
-              <div className="ut-subtitle">
-                <strong>{clients.length}</strong> {clients.length === 1 ? 'waiter' : 'waiters'}
-                {' · '}
-                <strong>{totalActive}</strong> active
-              </div>
-            </div>
-
-            <div className="ut-header-right">
-              <div className="ut-search">
-                <CIcon icon={cilSearch} className="ut-search-icon" />
-                <input
-                  type="text"
-                  placeholder={Language.searchWaiters || 'Search by name or email...'}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
-              <CButton color="primary" onClick={() => navigate('/users/createUser')}>
-                <CIcon icon={cilPlus} className="me-2" />
-                {Language.createUser || 'New waiter'}
-              </CButton>
-            </div>
-          </div>
-
-          {/* Role filter row */}
-          <div className="ut-header-inner" style={{ marginTop: 12 }}>
-            <div className="d-flex align-items-center gap-2">
-              <CIcon icon={cilFilter} style={{ color: '#6c757d' }} />
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#4a5568' }}>
-                {Language.staffRole || 'Role'}:
-              </span>
+      <div className="oc-stack">
+        {/* ── Toolbar ──────────────────────────────────── */}
+        <div className="oc-toolbar">
+          <div className="oc-toolbar-group">
+            <div className="oc-seg" role="group" aria-label={Language.staffRole || 'Role'}>
               {['all', ...ROLE_KEYS].map((r) => (
-                <CButton
+                <button
                   key={r}
-                  size="sm"
-                  color={roleFilter === r ? 'primary' : 'secondary'}
-                  variant={roleFilter === r ? undefined : 'outline'}
+                  type="button"
+                  className={roleFilter === r ? 'is-active' : ''}
                   onClick={() => setRoleFilter(r)}
                 >
-                  {r === 'all'
-                    ? 'All'
-                    : r === 'preparer'
-                      ? Language.staffRolePreparer || 'Preparer'
-                      : r === 'deliverer'
-                        ? Language.staffRoleDeliverer || 'Deliverer'
-                        : Language.staffRoleBoth || 'Both'}
-                </CButton>
+                  {r === 'all' ? Language.tlAll || 'All' : roleLabel(r)}
+                  <span className="oc-seg-count">
+                    {r === 'all' ? clients.length : roleCount(r)}
+                  </span>
+                </button>
               ))}
             </div>
+            <label className="oc-search">
+              <CIcon icon={cilSearch} width={15} />
+              <input
+                type="text"
+                placeholder={Language.searchWaiters || 'Search by name or email…'}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={Language.searchWaiters || 'Search staff'}
+              />
+            </label>
           </div>
+          <CButton color="primary" onClick={() => navigate('/users/createUser')}>
+            <CIcon icon={cilPlus} className="me-2" />
+            {Language.createUser || 'New waiter'}
+          </CButton>
         </div>
 
-        <CCardBody className="p-0">
+        {/* ── Coverage strip ───────────────────────────── */}
+        <section className="st-coverage" aria-label={Language.stCoverage || 'Service coverage'}>
+          <div className="st-cov-cell">
+            <span className="st-cov-value">{totalActive}</span>
+            <span className="st-cov-label">
+              {Language.stActiveStaff || 'active staff'}{' '}
+              <span className="st-cov-muted">
+                {Language.hmOf || 'of'} {clients.length}
+              </span>
+            </span>
+          </div>
+          <div className="st-cov-cell">
+            <span className="st-cov-value">{prepCount}</span>
+            <span className="st-cov-label">{Language.stInKitchen || 'can prepare orders'}</span>
+          </div>
+          <div className="st-cov-cell">
+            <span className="st-cov-value">{deliverCount}</span>
+            <span className="st-cov-label">{Language.stCanDeliver || 'can deliver orders'}</span>
+          </div>
+          <div className={`st-cov-cell ${uncoveredTables.length ? 'is-alert' : 'is-ok'}`}>
+            <span className="st-cov-value">{uncoveredTables.length}</span>
+            <span className="st-cov-label">
+              {Language.stTablesNoServer || 'tables without a server'}
+              {uncoveredTables.length > 0 && (
+                <button
+                  type="button"
+                  className="oc-link st-cov-toggle"
+                  onClick={() => setShowUncovered((v) => !v)}
+                  aria-expanded={showUncovered}
+                >
+                  {showUncovered ? Language.stHide || 'Hide' : Language.stShow || 'Show'}
+                </button>
+              )}
+            </span>
+          </div>
+          {showUncovered && uncoveredTables.length > 0 && (
+            <div className="st-cov-detail">
+              <p>
+                {Language.stUncoveredHint ||
+                  'No active deliverer is assigned to these tables. Give someone the whole venue, their plan or the table itself.'}
+              </p>
+              <div className="st-chips">
+                {uncoveredTables.map((tb) => (
+                  <span className="st-chip" key={tb._id}>
+                    {Language.table || 'Table'} {tb.number}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* ── Staff table ──────────────────────────────── */}
+        <div className="oc-panel st-panel">
           {loading && clients.length === 0 ? (
-            <div className="text-center py-5">
-              <CSpinner color="primary" />
+            <div className="oc-empty">
+              <CSpinner color="primary" size="sm" />
             </div>
           ) : error ? (
-            <div className="p-4">
-              <div className="alert alert-danger">{error}</div>
+            <div className="p-3">
+              <div className="alert alert-danger mb-0">{error}</div>
             </div>
           ) : clients.length === 0 ? (
-            <div className="ut-empty">
-              <CIcon icon={cilPeople} size="xl" />
-              <div className="ut-empty-title">{Language.noWaitersYet || 'No waiters yet'}</div>
-              <div className="ut-empty-body">
+            <div className="oc-empty">
+              <span className="oc-empty-icon">
+                <CIcon icon={cilPeople} />
+              </span>
+              <span className="oc-empty-title">{Language.noWaitersYet || 'No waiters yet'}</span>
+              <span className="oc-empty-body">
                 {Language.noWaitersHint || 'Waiters can log in to take orders at tables.'}
-              </div>
-              <CButton color="primary" onClick={() => navigate('/users/createUser')}>
+              </span>
+              <CButton
+                color="primary"
+                className="mt-2"
+                onClick={() => navigate('/users/createUser')}
+              >
                 <CIcon icon={cilPlus} className="me-2" />
                 {Language.createUser || 'New waiter'}
               </CButton>
             </div>
           ) : filteredClients.length === 0 ? (
-            <div className="ut-empty">
-              <CIcon icon={cilWarning} size="xl" />
-              <div className="ut-empty-title">{Language.noWaitersMatch || 'No waiters match'}</div>
-              <div className="ut-empty-body">
+            <div className="oc-empty">
+              <span className="oc-empty-icon">
+                <CIcon icon={cilSearch} />
+              </span>
+              <span className="oc-empty-title">
+                {Language.noWaitersMatch || 'No waiters match'}
+              </span>
+              <span className="oc-empty-body">
                 {Language.noWaitersMatchHint || 'Try a different search term.'}
-              </div>
+              </span>
             </div>
           ) : (
-            <div className="ut-list">
+            <div className="st-table st-table--roles" role="table">
+              <div className="st-head" role="row">
+                <span role="columnheader">{Language.stMember || 'Staff member'}</span>
+                <span role="columnheader">{Language.staffRole || 'Role'}</span>
+                <span role="columnheader">{Language.assignmentsTitle || 'Assignments'}</span>
+                <span role="columnheader" className="st-right">
+                  {Language.stAccess || 'Access'}
+                </span>
+              </div>
+
               {filteredClients.map((client) => {
                 const initial = (client.fullName || '?').charAt(0).toUpperCase()
-                const color = colorFor(client._id)
                 const busy = busyIds.has(client._id)
                 const rolePill = getRolePill(client.staffRole || 'both')
 
                 return (
-                  <div className="ut-row" key={client._id}>
-                    <div className="ut-avatar" style={{ background: color }}>
-                      {initial}
+                  <div
+                    className={`st-row ${client.verified ? '' : 'is-inactive'}`}
+                    key={client._id}
+                    role="row"
+                  >
+                    <div className="st-member" role="cell">
+                      <span className="st-avatar" style={{ background: colorFor(client._id) }}>
+                        {initial}
+                      </span>
+                      <span className="st-member-text">
+                        <span className="st-name">{client.fullName}</span>
+                        <span className="st-email">{client.email}</span>
+                      </span>
                     </div>
 
-                    <div className="ut-info">
-                      <p className="ut-name">{client.fullName}</p>
-                      <div className="ut-email">{client.email}</div>
-                      <div className="ut-row-meta">
-                        <span className={`ut-role-pill ${rolePill.cls}`}>{rolePill.label}</span>
-                        <span className="ut-scope-pill">{describeScope(client)}</span>
-                      </div>
+                    <div className="st-resp" role="cell">
+                      <span className={`ut-role-pill ${rolePill.cls}`}>{rolePill.label}</span>
                     </div>
 
-                    <span className={`ut-status ${client.verified ? 'is-active' : 'is-inactive'}`}>
-                      {client.verified
-                        ? Language.active || 'Active'
-                        : Language.inactive || 'Inactive'}
-                    </span>
-
-                    <div className="ut-row-actions">
-                      <div className="ut-toggle-cell">
-                        {busy ? (
-                          <CSpinner size="sm" />
-                        ) : (
-                          <CFormSwitch
-                            checked={!!client.verified}
-                            onChange={() => toggleActive(client)}
-                            aria-label="Toggle active"
-                          />
-                        )}
-                      </div>
-                      <CButton
-                        color="secondary"
-                        variant="outline"
-                        size="sm"
+                    <div className="st-tables" role="cell">
+                      <span className="st-table-list">{describeScope(client)}</span>
+                      <button
+                        type="button"
+                        className="oc-link st-assign"
                         onClick={() => openEdit(client)}
-                        aria-label="Edit"
                       >
-                        <CIcon icon={cilPencil} />
-                      </CButton>
-                      <CButton
-                        color="danger"
-                        variant="outline"
-                        size="sm"
+                        {Language.stEdit || 'Change'}
+                      </button>
+                    </div>
+
+                    <div className="st-access" role="cell">
+                      {busy ? (
+                        <CSpinner size="sm" />
+                      ) : (
+                        <CFormSwitch
+                          checked={!!client.verified}
+                          onChange={() => toggleActive(client)}
+                          aria-label={Language.stCanLogIn || 'Can log in'}
+                          label={
+                            client.verified
+                              ? Language.active || 'Active'
+                              : Language.inactive || 'Inactive'
+                          }
+                        />
+                      )}
+                      <button
+                        type="button"
+                        className="oc-icon-btn st-icon"
+                        onClick={() => openEdit(client)}
+                        aria-label={Language.editUser || 'Edit'}
+                        title={Language.editUser || 'Edit'}
+                      >
+                        <CIcon icon={cilPencil} width={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="oc-icon-btn st-icon is-danger"
                         onClick={() => askDelete(client)}
-                        aria-label="Delete"
+                        aria-label={Language.delete || 'Delete'}
+                        title={Language.delete || 'Delete'}
                       >
-                        <CIcon icon={cilTrash} />
-                      </CButton>
+                        <CIcon icon={cilTrash} width={15} />
+                      </button>
                     </div>
                   </div>
                 )
               })}
             </div>
           )}
-        </CCardBody>
+        </div>
 
         {/* ── Edit modal ─────────────────────────────────── */}
         <CModal
@@ -770,7 +851,7 @@ const UsersTable = () => {
             </CButton>
           </div>
         </CModal>
-      </CCard>
+      </div>
     </>
   )
 }

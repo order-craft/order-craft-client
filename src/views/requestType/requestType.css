@@ -272,13 +272,9 @@
     margin: 14px 16px 16px 16px;
   }
   .rt-row {
-    grid-template-columns: 40px minmax(0, 1fr);
-    row-gap: 10px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    column-gap: 10px;
     padding: 12px 14px;
-  }
-  .rt-actions {
-    grid-column: 2 / 3;
-    justify-content: flex-end;
   }
   .rt-modal-header {
     padding: 12px 16px;

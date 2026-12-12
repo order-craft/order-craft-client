@@ -7,6 +7,7 @@ import { BaseUrl } from '../../helpers/BaseUrl'
 import { GetToken } from '../../helpers/GetToken'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
+import { ACCENTS } from '../../helpers/palette'
 import './support.css'
 import { useToast } from '../../components/toast/ToastProvider'
 const SupportRequestsManager = () => {
@@ -20,16 +21,7 @@ const SupportRequestsManager = () => {
     answered: 'all',
     limit: 50,
   })
-  const avatarPalette = [
-    '#0d6efd',
-    '#6610f2',
-    '#d63384',
-    '#fd7e14',
-    '#198754',
-    '#20c997',
-    '#0dcaf0',
-    '#e83e8c',
-  ]
+  const avatarPalette = ACCENTS
   const colorFor = (id) => {
     let h = 0
     const s = String(id || '')
