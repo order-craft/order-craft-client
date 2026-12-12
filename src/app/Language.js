@@ -1069,6 +1069,7 @@ const translations = {
     takeawayRangeHint: 'Pick a range',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
+    hmReadyToServe: 'ready to serve',
     statusWaiting: 'Waiting',
     loginPitch: 'Every order, from table to kitchen, in one calm view.',
     loginNetworkError: 'Can’t reach the server. Check your connection.',
@@ -2323,6 +2324,7 @@ const translations = {
     takeawayRangeHint: 'Choisir une plage',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
+    hmReadyToServe: 'prêtes à servir',
     statusWaiting: 'En attente',
     loginPitch: 'Chaque commande, de la table à la cuisine, en une vue sereine.',
     loginNetworkError: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
@@ -3605,6 +3607,7 @@ const translations = {
     takeawayRangeHint: 'Scegli un intervallo',
 
     // -------- Redesign (ported from feature/order-workflow-and-delivery-modes) --------
+    hmReadyToServe: 'pronti da servire',
     statusWaiting: 'In attesa',
     loginPitch: "Ogni ordine, dal tavolo alla cucina, in un'unica vista.",
     loginNetworkError: 'Impossibile raggiungere il server. Controlla la connessione.',
