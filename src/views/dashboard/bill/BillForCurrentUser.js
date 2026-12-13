@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { CButton, CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilWallet, cilWarning, cilReload } from '@coreui/icons'
+import { cilWallet, cilWarning, cilReload, cilCalendar, cilChartLine } from '@coreui/icons'
 import axios from 'axios'
 import { BaseUrl } from '../../../helpers/BaseUrl'
 import { GetToken } from '../../../helpers/GetToken'
@@ -52,6 +52,25 @@ const BillForCurrentUser = ({ className }) => {
 
   const isEmpty = !loading && !error && !bill
 
+  // Billing plan. Older backends send no plan: they bill 4% per paid order.
+  const plan = bill?.plan || { type: 'commission', commissionRate: 0.04 }
+  const isSubscription = plan.type === 'monthly' || plan.type === 'yearly'
+  const ratePct = `${+((Number(plan.commissionRate) || 0) * 100).toFixed(2)}%`
+  const fmtDay = (d) =>
+    d
+      ? new Date(d).toLocaleDateString(undefined, {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      : '—'
+  const planName =
+    plan.type === 'monthly'
+      ? Language.planMonthly || 'Monthly plan'
+      : plan.type === 'yearly'
+        ? Language.planYearly || 'Yearly plan'
+        : Language.planCommission || 'Pay as you go'
+
   /* ---------- render ---------- */
   return (
     <div className={`bill-card ${className || ''}`}>
@@ -63,7 +82,12 @@ const BillForCurrentUser = ({ className }) => {
             {Language.currentBill || 'Current bill'}
           </h5>
           <div className="bill-card-subtitle">
-            {Language.currentBillHint || 'Outstanding balance for the current billing cycle'}
+            {bill && !loading && (
+              <span className={`bill-plan-badge is-${plan.type}`}>{planName}</span>
+            )}
+            {isSubscription
+              ? Language.currentBillSubscriptionHint || 'Subscription charges and your payments'
+              : Language.currentBillHint || 'Outstanding balance for the current billing cycle'}
           </div>
         </div>
 
@@ -115,6 +139,76 @@ const BillForCurrentUser = ({ className }) => {
                 ? Language.allPaid || 'All paid up'
                 : Language.balanceDueHint || 'Outstanding balance on the current bill'}
             </div>
+          </div>
+
+          {/* Plan */}
+          <div className="bill-plan">
+            <div className="bill-plan-head">
+              <CIcon icon={isSubscription ? cilCalendar : cilChartLine} />
+              <div>
+                <div className="bill-plan-title">{planName}</div>
+                <div className="bill-plan-desc">
+                  {isSubscription
+                    ? plan.type === 'yearly'
+                      ? Language.planYearlyDesc ||
+                        'A fixed fee once a year. No commission on your orders.'
+                      : Language.planMonthlyDesc ||
+                        'A fixed fee once a month. No commission on your orders.'
+                    : (
+                        Language.planCommissionDesc ||
+                        'You pay {rate} of every paid order. No fixed fee.'
+                      ).replace('{rate}', ratePct)}
+                </div>
+              </div>
+            </div>
+            <dl className="bill-plan-facts">
+              {isSubscription ? (
+                <>
+                  <div>
+                    <dt>{Language.planFee || 'Fee'}</dt>
+                    <dd>
+                      {fmtTND(plan.fee)} TND
+                      <small>
+                        {' / '}
+                        {plan.type === 'yearly'
+                          ? Language.perYear || 'year'
+                          : Language.perMonth || 'month'}
+                      </small>
+                      {plan.type === 'yearly' && Number(plan.fee) > 0 && (
+                        <small className="d-block">
+                          ≈ {fmtTND(Number(plan.fee) / 12)} TND / {Language.perMonth || 'month'}
+                        </small>
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{Language.planCurrentPeriod || 'Current period'}</dt>
+                    <dd>
+                      {fmtDay(plan.currentPeriodStart)} → {fmtDay(plan.nextChargeAt)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{Language.planNextCharge || 'Next charge'}</dt>
+                    <dd>{fmtDay(plan.nextChargeAt)}</dd>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <dt>{Language.planRate || 'Commission'}</dt>
+                    <dd>{ratePct}</dd>
+                  </div>
+                  <div>
+                    <dt>{Language.planChargedWhen || 'Charged'}</dt>
+                    <dd>{Language.planChargedOnPayment || 'When an order is paid'}</dd>
+                  </div>
+                  <div>
+                    <dt>{Language.planExample || 'Example'}</dt>
+                    <dd>100 TND → {fmtTND(100 * (Number(plan.commissionRate) || 0))} TND</dd>
+                  </div>
+                </>
+              )}
+            </dl>
           </div>
 
           {/* Summary */}

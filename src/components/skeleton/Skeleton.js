@@ -129,12 +129,13 @@ SkeletonPage.propTypes = {
   label: PropTypes.string,
 }
 
-// A row of KPI tiles: small label over a big number.
-export const SkeletonStats = ({ count = 4, label = 'Loading…' }) => (
+// A row of KPI tiles: small label over a big number. With `contents`, the
+// tiles join the parent's own grid instead of laying out their own.
+export const SkeletonStats = ({ count = 4, contents = false, label = 'Loading…' }) => (
   <Status
     label={label}
-    className="oc-skel-grid"
-    style={{ '--oc-skel-min': '160px', width: '100%' }}
+    className={contents ? undefined : 'oc-skel-grid'}
+    style={contents ? { display: 'contents' } : { '--oc-skel-min': '160px', width: '100%' }}
   >
     {Array.from({ length: count }, (_, i) => (
       <div className="oc-skel-card" key={i}>
@@ -147,5 +148,6 @@ export const SkeletonStats = ({ count = 4, label = 'Loading…' }) => (
 
 SkeletonStats.propTypes = {
   count: PropTypes.number,
+  contents: PropTypes.bool,
   label: PropTypes.string,
 }

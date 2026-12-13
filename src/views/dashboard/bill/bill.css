@@ -342,3 +342,91 @@
     font-size: 2rem;
   }
 }
+
+/* ---------- Billing plan ---------- */
+.bill-plan-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 8px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--oc-pine-tint);
+  color: var(--oc-pine-deep);
+  vertical-align: 1px;
+}
+
+.bill-plan-badge.is-monthly,
+.bill-plan-badge.is-yearly {
+  background: var(--oc-saffron-tint);
+  color: #7a5200;
+}
+
+.bill-plan {
+  margin: 0 20px;
+  padding: 16px;
+  border: 1px solid var(--oc-border);
+  border-radius: 12px;
+  background: var(--oc-surface);
+}
+
+.bill-plan-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.bill-plan-head svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--oc-pine);
+}
+
+.bill-plan-title {
+  font-weight: 700;
+  color: var(--oc-ink);
+}
+
+.bill-plan-desc {
+  font-size: 0.86rem;
+  color: var(--oc-ink-soft);
+}
+
+.bill-plan-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+}
+
+.bill-plan-facts dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--oc-ink-soft);
+}
+
+.bill-plan-facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  color: var(--oc-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bill-plan-facts small {
+  font-weight: 500;
+  color: var(--oc-ink-soft);
+}
+
+@media (max-width: 575.98px) {
+  .bill-plan {
+    margin: 0 16px;
+  }
+  .bill-plan-facts {
+    grid-template-columns: 1fr;
+  }
+}

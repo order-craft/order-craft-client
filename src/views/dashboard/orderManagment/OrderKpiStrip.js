@@ -150,7 +150,7 @@ const OrderKpiStrip = () => {
   if (loading && orders.length === 0) {
     return (
       <div className="om-kpi-strip">
-        <SkeletonStats count={4} label={Language?.loading || 'Loading…'} />
+        <SkeletonStats count={6} contents label={Language?.loading || 'Loading…'} />
       </div>
     )
   }
