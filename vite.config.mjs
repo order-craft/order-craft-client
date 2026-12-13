@@ -13,6 +13,17 @@ export default defineConfig(() => {
       outDir: 'build',
     },
     css: {
+      preprocessorOptions: {
+        scss: {
+          // Use Sass's modern compiler API (the legacy JS API is deprecated).
+          api: 'modern-compiler',
+          // CoreUI 5 and our theme still use @import. Moving our own files to
+          // @use would not help while CoreUI itself relies on @import, so keep
+          // the build output quiet until CoreUI ships a @use-based version.
+          silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
+          quietDeps: true,
+        },
+      },
       postcss: {
         plugins: [
           autoprefixer({}), // add options if needed
