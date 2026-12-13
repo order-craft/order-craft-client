@@ -28,7 +28,7 @@ const App = () => {
   }, [])
 
   return (
-    <HashRouter>
+    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Suspense
         fallback={
           <div className="pt-3 text-center">

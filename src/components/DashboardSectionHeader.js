@@ -4,7 +4,7 @@ import CIcon from '@coreui/icons-react'
 
 // Page heading for the Insights pages. They have their own sidebar entries
 // now, so the header no longer needs a "back to dashboard" link.
-const DashboardSectionHeader = ({ icon, title, subtitle, accent }) => (
+const DashboardSectionHeader = ({ icon, title, subtitle, accent = '#1a5a44' }) => (
   <div className="oc-section-header">
     <div className="oc-section-header-row">
       {icon && (
@@ -25,11 +25,6 @@ DashboardSectionHeader.propTypes = {
   title: PropTypes.string.isRequired,
   subtitle: PropTypes.string,
   accent: PropTypes.string,
-  backLabel: PropTypes.string,
-}
-
-DashboardSectionHeader.defaultProps = {
-  accent: '#1a5a44',
 }
 
 export default DashboardSectionHeader
