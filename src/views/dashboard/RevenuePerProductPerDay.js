@@ -16,37 +16,57 @@ const RevenuePerProductPerDay = () => {
   const t = useSelector((state) => state.language)
   const Language = translations[t]
 
+  // One entry per day of the current week: { date, products: [{ productName, totalRevenue }] }
   const [revenueData, setRevenueData] = useState([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true)
-      try {
-        const response = await axios.get(`${BaseUrl}/dashboard/revenue-by-product-by-day`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        setRevenueData(response.data || [])
-      } catch (err) {
-        console.error('Error fetching revenue by product by day:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
+  // The week runs Monday to Sunday in the browser's own time zone. Each day is
+  // asked for with its exact local start and end, so an order placed just after
+  // midnight lands on the right day whatever time zone the server runs in.
   const daysOfWeek = useMemo(() => {
-    const now = new Date()
-    const startOfWeek = new Date(now)
-    startOfWeek.setDate(now.getDate() - now.getDay())
+    const monday = new Date()
+    monday.setHours(0, 0, 0, 0)
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
     return Array.from({ length: 7 }, (_, i) => {
-      const day = new Date(startOfWeek)
-      day.setDate(startOfWeek.getDate() + i)
+      const day = new Date(monday)
+      day.setDate(monday.getDate() + i)
       return day
     })
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      setLoading(true)
+      const now = new Date()
+      const pastDays = daysOfWeek.filter((day) => day <= now)
+      try {
+        const results = await Promise.all(
+          pastDays.map(async (day) => {
+            const end = new Date(day)
+            end.setHours(23, 59, 59, 999)
+            const response = await axios.post(
+              `${BaseUrl}/dashboard/revenue-by-product-between-dates`,
+              { startDate: day.toISOString(), endDate: end.toISOString() },
+              { headers: { Authorization: `Bearer ${token}` } },
+            )
+            return { date: day, products: Array.isArray(response.data) ? response.data : [] }
+          }),
+        )
+        if (!cancelled) setRevenueData(results)
+      } catch (err) {
+        console.error('Error fetching revenue by product for this week:', err)
+        if (!cancelled) setRevenueData([])
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    load()
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [daysOfWeek])
 
   const labels = daysOfWeek.map((date) =>
     date.toLocaleDateString(undefined, {
@@ -58,7 +78,7 @@ const RevenuePerProductPerDay = () => {
   const rows = useMemo(() => {
     const names = []
     revenueData.forEach((dayData) => {
-      ;(dayData.products || []).forEach((product) => {
+      dayData.products.forEach((product) => {
         if (!names.includes(product.productName)) {
           names.push(product.productName)
         }
@@ -67,9 +87,7 @@ const RevenuePerProductPerDay = () => {
 
     return names.map((name, i) => {
       const values = daysOfWeek.map((date) => {
-        const dayData = revenueData.find(
-          (day) => new Date(day.date).toDateString() === date.toDateString(),
-        )
+        const dayData = revenueData.find((day) => day.date.getTime() === date.getTime())
         return Number(dayData?.products.find((p) => p.productName === name)?.totalRevenue) || 0
       })
       const rowTotal = values.reduce((a, b) => a + b, 0)

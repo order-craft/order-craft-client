@@ -8,16 +8,15 @@ import { GetToken } from '../../helpers/GetToken'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
 import { SERIES } from '../../helpers/palette'
+import {
+  toLocalISODate as toLocalISO,
+  startOfLocalDay,
+  endOfLocalDay,
+} from '../../helpers/dateRange'
 import './productPerformance/productPerformance.css'
 
 const SLICE_COLORS = SERIES
 
-const toLocalISO = (d) => {
-  const yyyy = d.getFullYear()
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${yyyy}-${mm}-${dd}`
-}
 const todayISO = () => toLocalISO(new Date())
 const daysAgoISO = (n) => {
   const d = new Date()
@@ -40,7 +39,10 @@ const RevenuePerProduct2dates = () => {
     try {
       const response = await axios.post(
         `${BaseUrl}/dashboard/revenue-by-product-between-dates`,
-        { startDate, endDate },
+        {
+          startDate: startOfLocalDay(startDate).toISOString(),
+          endDate: endOfLocalDay(endDate).toISOString(),
+        },
         { headers: { Authorization: `Bearer ${token}` } },
       )
       setRevenueData(response.data || [])
