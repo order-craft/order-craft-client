@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import {
   cilClock,
@@ -18,6 +17,7 @@ import { BaseUrl } from '../../../helpers/BaseUrl'
 import { GetToken } from '../../../helpers/GetToken'
 import translations from '../../../app/Language'
 import './OrderKpiStrip.css'
+import { SkeletonStats } from '../../../components/skeleton/Skeleton'
 
 const IN_FLIGHT = ['pending', 'placed', 'preparing', 'ready']
 
@@ -149,16 +149,8 @@ const OrderKpiStrip = () => {
   // ── Render ───────────────────────────────────────────────
   if (loading && orders.length === 0) {
     return (
-      <div
-        className="om-kpi-strip"
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: 96,
-        }}
-      >
-        <CSpinner color="primary" />
+      <div className="om-kpi-strip">
+        <SkeletonStats count={4} label={Language?.loading || 'Loading…'} />
       </div>
     )
   }

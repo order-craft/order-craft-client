@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { CButton, CCard, CCardBody, CCol, CRow, CSpinner, CAlert } from '@coreui/react'
+import { CButton, CCard, CCardBody, CCol, CRow, CAlert } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import {
   cilUser,
@@ -25,6 +25,7 @@ import { useSelector } from 'react-redux'
 import translations from '../../../app/Language'
 import NotificationPreferencesModal from './NotificationPreferencesModal'
 import StaffNotificationPreferences from './StaffNotificationPreferences'
+import { SkeletonPage } from '../../../components/skeleton/Skeleton'
 const Profile = () => {
   const token = GetToken()
 
@@ -270,11 +271,7 @@ const Profile = () => {
 
   /* ---------- render ---------- */
   if (loading && !data) {
-    return (
-      <div className="pf-loading">
-        <CSpinner color="primary" />
-      </div>
-    )
+    return <SkeletonPage label={Language?.loading || 'Loading…'} />
   }
 
   if (error && !data) {

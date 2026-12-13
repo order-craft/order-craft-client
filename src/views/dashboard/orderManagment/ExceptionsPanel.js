@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import {
   cilWarning,
@@ -18,6 +17,7 @@ import { BaseUrl } from '../../../helpers/BaseUrl'
 import { GetToken } from '../../../helpers/GetToken'
 import translations from '../../../app/Language'
 import './OrderKpiStrip.css'
+import { SkeletonList } from '../../../components/skeleton/Skeleton'
 
 // Poll every 20s in case a socket event is missed; the socket handles
 // fast propagation, the poll handles the "always up-to-date" guarantee.
@@ -73,15 +73,8 @@ const ExceptionsPanel = () => {
 
   if (loading) {
     return (
-      <div
-        className="om-exceptions"
-        style={{
-          padding: 24,
-          display: 'flex',
-          justifyContent: 'center',
-        }}
-      >
-        <CSpinner color="primary" size="sm" />
+      <div className="om-exceptions" style={{ padding: 16 }}>
+        <SkeletonList rows={3} label={Language?.loading || 'Loading…'} />
       </div>
     )
   }

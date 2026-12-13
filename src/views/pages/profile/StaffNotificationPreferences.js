@@ -9,6 +9,7 @@ import { useAuth } from '../../../context/AuthContext'
 import { useToast } from '../../../components/toast/ToastProvider'
 import translations from '../../../app/Language'
 import './profile.css'
+import { SkeletonList } from '../../../components/skeleton/Skeleton'
 
 const StaffNotificationPreferences = () => {
   const t = useSelector((state) => state.language)
@@ -118,9 +119,7 @@ const StaffNotificationPreferences = () => {
         </p>
 
         {loading ? (
-          <div className="text-center py-3">
-            <CSpinner size="sm" />
-          </div>
+          <SkeletonList rows={4} avatar={false} label={Language?.loading || 'Loading…'} />
         ) : (
           <>
             {error && (

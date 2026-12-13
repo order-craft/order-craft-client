@@ -17,6 +17,7 @@ import { useSelector } from 'react-redux'
 import translations from '../../../app/Language'
 import { ACCENTS } from '../../../helpers/palette'
 import './category.css'
+import { SkeletonCards } from '../../../components/skeleton/Skeleton'
 
 /* Deterministic color per category id — the same muted, warm accent set
    used for the dashboard's hub-card icons, so a category's color reads as
@@ -172,11 +173,7 @@ const SectionDetails = () => {
 
   /* ---------- render ---------- */
   if (loading && !section) {
-    return (
-      <div className="text-center py-5">
-        <CSpinner color="primary" />
-      </div>
-    )
+    return <SkeletonCards count={6} label={Language?.loading || 'Loading…'} />
   }
 
   if (error) {

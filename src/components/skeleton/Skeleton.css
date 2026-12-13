@@ -1,0 +1,83 @@
+/* Layouts for shared loading placeholders. The shimmer itself is the global
+   .oc-skel class in scss/_custom.scss. */
+.oc-skel-block {
+  display: block;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-skel {
+    animation: none;
+  }
+}
+
+.oc-skel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oc-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--oc-border, #e1e4dd);
+  border-radius: 12px;
+  background: var(--oc-surface, #fff);
+}
+
+.oc-skel-row-lines {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oc-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--oc-skel-min, 220px), 1fr));
+  gap: 16px;
+}
+
+.oc-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--oc-border, #e1e4dd);
+  border-radius: 14px;
+  background: var(--oc-surface, #fff);
+}
+
+.oc-skel-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--oc-border, #e1e4dd);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--oc-surface, #fff);
+}
+
+.oc-skel-table-row {
+  display: grid;
+  grid-template-columns: var(--oc-skel-cols);
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--oc-border, #e1e4dd);
+}
+
+.oc-skel-table-row:last-child {
+  border-bottom: 0;
+}
+
+.oc-skel-table-row.is-head {
+  background: var(--oc-surface-sunken, #eef0eb);
+}
+
+.oc-skel-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}

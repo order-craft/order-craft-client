@@ -10,6 +10,7 @@ import translations from '../../app/Language'
 import { ACCENTS } from '../../helpers/palette'
 import './users.css'
 import { useToast } from '../../components/toast/ToastProvider'
+import { SkeletonTable } from '../../components/skeleton/Skeleton'
 
 const avatarPalette = ACCENTS
 const colorFor = (id) => {
@@ -446,8 +447,8 @@ const UsersTable = () => {
         {/* ── Staff table ──────────────────────────────── */}
         <div className="oc-panel st-panel">
           {loading && clients.length === 0 ? (
-            <div className="oc-empty">
-              <CSpinner color="primary" size="sm" />
+            <div className="p-3">
+              <SkeletonTable rows={5} columns={4} label={Language?.loading || 'Loading…'} />
             </div>
           ) : error ? (
             <div className="p-3">

@@ -27,6 +27,7 @@ import { BaseUrl } from '../../helpers/BaseUrl'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
 import './product.css'
+import { SkeletonCards } from '../../components/skeleton/Skeleton'
 
 const CategoryDetails = () => {
   const { id } = useParams()
@@ -245,11 +246,7 @@ const CategoryDetails = () => {
 
   /* ---------- render ---------- */
   if (loading && !category) {
-    return (
-      <div className="text-center py-5">
-        <CSpinner color="primary" />
-      </div>
-    )
+    return <SkeletonCards count={8} label={Language?.loading || 'Loading…'} />
   }
 
   if (error) {

@@ -24,7 +24,6 @@ import {
 import { useParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { BaseUrl } from '../../helpers/BaseUrl'
-import Loading from '../../helpers/Loading'
 import './TableDetails.css'
 import { GetToken } from '../../helpers/GetToken'
 import ProductSelectionModal from './ProductSelectionModal'
@@ -33,6 +32,7 @@ import ManualOrderModal from './OrderModal'
 import { useToast } from '../../components/toast/ToastProvider'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
+import { SkeletonPage } from '../../components/skeleton/Skeleton'
 // An order stores one line per "add" action, so the same product can appear
 // several times. Merge lines of the same product at the same unit price so the
 // breakdown reads "2 × Coffee" instead of listing Coffee twice.
@@ -396,7 +396,7 @@ const TableDetails = () => {
 
   const selectedMethod = methods.find((m) => m._id === selectedPaymentMethod)
 
-  if (loading && !table) return <Loading />
+  if (loading && !table) return <SkeletonPage label={Language?.loading || 'Loading…'} />
   if (error) return <p className="text-danger p-4">{error}</p>
 
   return (

@@ -27,6 +27,7 @@ import './OrdersList.css'
 import { useToast } from '../../components/toast/ToastProvider'
 import { useAuth } from '../../context/AuthContext'
 import { getDateLocale } from '../../helpers/dateLocale'
+import { SkeletonCards } from '../../components/skeleton/Skeleton'
 
 // ─────────────────────────────────────────────────────────────
 // Flow helpers — mirror the server-side state machine
@@ -1044,10 +1045,12 @@ const OrdersList = () => {
       </div>
 
       {loading && orders.length === 0 ? (
-        <div className="oc-panel oc-empty">
-          <CSpinner color="primary" size="sm" />
-          <span className="oc-empty-body">{Language.loadingOrders || 'Loading orders…'}</span>
-        </div>
+        <SkeletonCards
+          count={3}
+          minWidth={280}
+          media={false}
+          label={Language.loadingOrders || 'Loading orders…'}
+        />
       ) : view === 'board' ? (
         <>
           <div className="ob-board" style={{ '--ob-lanes': boardLanes.length }}>

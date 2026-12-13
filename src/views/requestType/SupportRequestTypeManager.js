@@ -10,6 +10,7 @@ import translations from '../../app/Language'
 import { ACCENTS } from '../../helpers/palette'
 import './requestType.css'
 import { useToast } from '../../components/toast/ToastProvider'
+import { SkeletonList } from '../../components/skeleton/Skeleton'
 const avatarPalette = ACCENTS
 const colorFor = (id) => {
   let h = 0
@@ -160,8 +161,8 @@ const SupportRequestTypeManager = () => {
 
         <CCardBody className="p-0">
           {loading && requestTypes.length === 0 ? (
-            <div className="text-center py-5">
-              <CSpinner color="primary" />
+            <div className="p-3">
+              <SkeletonList rows={4} label={Language?.loading || 'Loading…'} />
             </div>
           ) : requestTypes.length === 0 ? (
             <div className="rt-empty">

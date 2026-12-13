@@ -1,9 +1,9 @@
 import React, { Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { CSpinner } from '@coreui/react'
 
 // routes config
 import routes from '../routes'
+import { SkeletonPage } from './skeleton/Skeleton'
 
 const AppContent = () => {
   // Check if the routes array contains the /dashboard path
@@ -11,13 +11,7 @@ const AppContent = () => {
 
   return (
     <div className="oc-content">
-      <Suspense
-        fallback={
-          <div className="oc-empty">
-            <CSpinner color="primary" size="sm" />
-          </div>
-        }
-      >
+      <Suspense fallback={<SkeletonPage />}>
         <Routes>
           {routes.map((route, idx) => {
             return (

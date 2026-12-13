@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
 import { ACCENTS } from '../../helpers/palette'
 import './products.css'
+import { SkeletonCards } from '../../components/skeleton/Skeleton'
 
 /* Deterministic color per product for the placeholder fallback */
 const placeholderColors = ACCENTS
@@ -276,9 +277,7 @@ const ProductList = () => {
 
       {/* ---- Products by category ---- */}
       {loading && products.length === 0 ? (
-        <div className="oc-panel oc-empty">
-          <CSpinner color="primary" size="sm" />
-        </div>
+        <SkeletonCards count={8} minWidth={200} label={Language?.loading || 'Loading…'} />
       ) : products.length === 0 ? (
         <div className="oc-panel oc-empty">
           <span className="oc-empty-icon">

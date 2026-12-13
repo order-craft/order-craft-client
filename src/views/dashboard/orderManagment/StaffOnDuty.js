@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { CSpinner } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilUser, cilPeople } from '@coreui/icons'
 import axios from 'axios'
@@ -9,6 +8,7 @@ import { BaseUrl } from '../../../helpers/BaseUrl'
 import { GetToken } from '../../../helpers/GetToken'
 import translations from '../../../app/Language'
 import './OrderKpiStrip.css'
+import { SkeletonList } from '../../../components/skeleton/Skeleton'
 
 // "On duty" = verified staff, filtered to those who acted today OR are
 // currently connected. The backend returns today's numbers; the online
@@ -59,11 +59,8 @@ const StaffOnDuty = () => {
 
   if (loading && staff.length === 0) {
     return (
-      <div
-        className="om-staff-duty"
-        style={{ padding: 24, display: 'flex', justifyContent: 'center' }}
-      >
-        <CSpinner color="primary" size="sm" />
+      <div className="om-staff-duty" style={{ padding: 16 }}>
+        <SkeletonList rows={3} label={Language?.loading || 'Loading…'} />
       </div>
     )
   }

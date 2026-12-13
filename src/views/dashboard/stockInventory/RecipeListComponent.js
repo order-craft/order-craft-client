@@ -15,13 +15,13 @@ import {
   CTableHeaderCell,
   CTableBody,
   CTableDataCell,
-  CSpinner,
   CTooltip,
 } from '@coreui/react'
 import { useSelector } from 'react-redux'
 import translations from '../../../app/Language'
 import CIcon from '@coreui/icons-react'
 import { cilPencil, cilTrash, cilInfo, cilRestaurant } from '@coreui/icons'
+import { SkeletonCards } from '../../../components/skeleton/Skeleton'
 
 const RecipeListComponent = ({ recipes, rawMaterials = [], onEdit, onDelete, loading }) => {
   const t = useSelector((state) => state.language)
@@ -58,10 +58,12 @@ const RecipeListComponent = ({ recipes, rawMaterials = [], onEdit, onDelete, loa
 
   if (loading) {
     return (
-      <div className="text-center py-5">
-        <CSpinner color="primary" size="sm" />
-        <p className="mt-3">{Language.loadingRecipes || 'Loading recipes...'}</p>
-      </div>
+      <SkeletonCards
+        count={3}
+        minWidth={300}
+        media={false}
+        label={Language.loadingRecipes || 'Loading recipes…'}
+      />
     )
   }
 

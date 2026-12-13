@@ -10,6 +10,7 @@ import translations from '../../app/Language'
 import { ACCENTS } from '../../helpers/palette'
 import './support.css'
 import { useToast } from '../../components/toast/ToastProvider'
+import { SkeletonList } from '../../components/skeleton/Skeleton'
 const SupportRequestsManager = () => {
   const token = GetToken()
   const t = useSelector((state) => state.language)
@@ -205,8 +206,8 @@ const SupportRequestsManager = () => {
 
         <CCardBody className="p-0">
           {loading && requests.length === 0 ? (
-            <div className="text-center py-5">
-              <CSpinner color="primary" />
+            <div className="p-3">
+              <SkeletonList rows={4} label={Language?.loading || 'Loading…'} />
             </div>
           ) : requests.length === 0 ? (
             <div className="sr-empty">
