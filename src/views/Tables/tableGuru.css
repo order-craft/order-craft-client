@@ -244,7 +244,12 @@
 .tg-skeleton-row {
   height: 68px;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--oc-surface-sunken) 0%, #fafbf9 50%, var(--oc-surface-sunken) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--oc-surface-sunken) 0%,
+    #fafbf9 50%,
+    var(--oc-surface-sunken) 100%
+  );
   background-size: 200% 100%;
   animation: tgShimmer 1.4s infinite linear;
   margin-bottom: 10px;
@@ -292,5 +297,114 @@
     width: 30px;
     height: 30px;
     font-size: 0.82rem;
+  }
+}
+
+/* ---- Period picker ---- */
+.tg-range {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border: 1px solid var(--oc-border);
+  border-radius: 10px;
+  background: var(--oc-surface-sunken);
+}
+
+.tg-range-btn {
+  border: 0;
+  background: transparent;
+  color: var(--oc-ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tg-range-btn:hover {
+  color: var(--oc-ink);
+}
+
+.tg-range-btn.is-active {
+  background: var(--oc-surface);
+  color: var(--oc-pine);
+  box-shadow: var(--oc-shadow-sm);
+}
+
+.tg-range-btn:focus-visible {
+  outline: 2px solid var(--oc-pine);
+  outline-offset: 1px;
+}
+
+.tg-custom-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tg-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--oc-border);
+  border-radius: 10px;
+  background: var(--oc-surface);
+  color: var(--oc-ink-soft);
+  margin: 0;
+}
+
+.tg-date svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.tg-date input {
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--oc-ink);
+  font-size: 0.88rem;
+}
+
+.tg-date-sep {
+  color: var(--oc-ink-soft);
+  font-weight: 600;
+}
+
+.tg-range-error {
+  flex-basis: 100%;
+  color: var(--oc-status-cancelled);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 575.98px) {
+  .tg-header-right {
+    flex-wrap: nowrap;
+  }
+  .tg-range {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .tg-range-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: 0.78rem;
+    white-space: normal;
+    line-height: 1.15;
+  }
+  .tg-date {
+    flex: 1 1 40%;
+    min-width: 0;
+  }
+  .tg-date input {
+    width: 100%;
   }
 }

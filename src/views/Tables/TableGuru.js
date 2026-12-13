@@ -1,12 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { CButton, CCard, CCardBody } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilStar, cilReload, cilChart, cilWarning } from '@coreui/icons'
+import { cilStar, cilReload, cilChart, cilWarning, cilCalendar } from '@coreui/icons'
 import axios from 'axios'
 import { BaseUrl } from '../../helpers/BaseUrl'
 import { GetToken } from '../../helpers/GetToken'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
+import {
+  toLocalISODate,
+  startOfLocalDay,
+  endOfLocalDay,
+  startOfWeekISO,
+} from '../../helpers/dateRange'
 import './tableGuru.css'
 
 const MEDALS = {
@@ -14,6 +20,24 @@ const MEDALS = {
   1: { accent: '#94a3b8', bg: '#f1f5f9' },
   2: { accent: '#b45309', bg: '#ffedd5' },
 }
+
+const startOfMonthISO = (now = new Date()) =>
+  toLocalISODate(new Date(now.getFullYear(), now.getMonth(), 1))
+
+// Resolves a preset to the "YYYY-MM-DD" bounds it covers, ending today.
+const presetRange = (preset) => {
+  const today = toLocalISODate(new Date())
+  if (preset === 'week') return { from: startOfWeekISO(), to: today }
+  if (preset === 'month') return { from: startOfMonthISO(), to: today }
+  return { from: today, to: today }
+}
+
+const RANGE_PRESETS = [
+  { key: 'today', labelKey: 'today', fallback: 'Today' },
+  { key: 'week', labelKey: 'thisWeek', fallback: 'This week' },
+  { key: 'month', labelKey: 'thisMonth', fallback: 'This month' },
+  { key: 'custom', labelKey: 'customRange', fallback: 'Custom' },
+]
 
 const TableGuru = () => {
   const token = GetToken()
@@ -23,13 +47,23 @@ const TableGuru = () => {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [preset, setPreset] = useState('today')
+  const [customRange, setCustomRange] = useState(() => presetRange('week'))
+
+  const range = preset === 'custom' ? customRange : presetRange(preset)
+  const rangeValid = Boolean(range.from && range.to && range.from <= range.to)
 
   const fetchRevenueData = useCallback(async () => {
+    if (!rangeValid) return
     setLoading(true)
     setError(null)
     try {
       const response = await axios.get(`${BaseUrl}/tables/dashboard/revenue-per-table`, {
         headers: { Authorization: `Bearer ${token}` },
+        params: {
+          from: startOfLocalDay(range.from).toISOString(),
+          to: endOfLocalDay(range.to).toISOString(),
+        },
       })
       setData(response.data || [])
     } catch (err) {
@@ -38,7 +72,7 @@ const TableGuru = () => {
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [token, range.from, range.to, rangeValid])
 
   useEffect(() => {
     fetchRevenueData()
@@ -68,33 +102,83 @@ const TableGuru = () => {
             <div className="tg-subtitle">
               {data.length > 0 ? (
                 <>
-                  <strong>{totals.count}</strong> {totals.count === 1 ? 'table' : 'tables'} open
+                  <strong>{totals.count}</strong>{' '}
+                  {totals.count === 1
+                    ? Language.tableLower || 'table'
+                    : Language.tablesLower || 'tables'}
                   {' · '}
-                  <strong>{totals.revenue.toFixed(2)}</strong> TND live
+                  <strong>{totals.revenue.toFixed(2)}</strong> TND
                   {totals.top && (
                     <>
-                      {' · Leading: '}
-                      <strong>Table {totals.top.tableNumber}</strong>
+                      {' · '}
+                      {Language.leading || 'Leading'}:{' '}
+                      <strong>
+                        {Language.table || 'Table'} {totals.top.tableNumber}
+                      </strong>
                     </>
                   )}
                 </>
               ) : (
-                'Live ranking · updates as orders come in'
+                Language.tableLeaderboardHint || 'Revenue per table for the selected period'
               )}
             </div>
           </div>
 
           <div className="tg-header-right">
+            <div className="tg-range" role="group" aria-label={Language.period || 'Period'}>
+              {RANGE_PRESETS.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  className={`tg-range-btn ${preset === option.key ? 'is-active' : ''}`}
+                  aria-pressed={preset === option.key}
+                  onClick={() => setPreset(option.key)}
+                >
+                  {Language[option.labelKey] || option.fallback}
+                </button>
+              ))}
+            </div>
             <CButton
               color="primary"
               onClick={fetchRevenueData}
-              disabled={loading}
-              aria-label="Refresh"
+              disabled={loading || !rangeValid}
+              aria-label={Language.refresh || 'Refresh'}
             >
               <CIcon icon={cilReload} />
             </CButton>
           </div>
         </div>
+
+        {preset === 'custom' && (
+          <div className="tg-custom-range">
+            <label className="tg-date">
+              <CIcon icon={cilCalendar} />
+              <span className="visually-hidden">{Language.startDate || 'Start date'}</span>
+              <input
+                type="date"
+                value={customRange.from}
+                max={customRange.to || toLocalISODate(new Date())}
+                onChange={(e) => setCustomRange((prev) => ({ ...prev, from: e.target.value }))}
+              />
+            </label>
+            <span className="tg-date-sep">→</span>
+            <label className="tg-date">
+              <span className="visually-hidden">{Language.endDate || 'End date'}</span>
+              <input
+                type="date"
+                value={customRange.to}
+                min={customRange.from}
+                max={toLocalISODate(new Date())}
+                onChange={(e) => setCustomRange((prev) => ({ ...prev, to: e.target.value }))}
+              />
+            </label>
+            {!rangeValid && (
+              <span className="tg-range-error">
+                {Language.invalidDateRange || 'The start date must be on or before the end date.'}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       <CCardBody className="p-0">
@@ -118,25 +202,24 @@ const TableGuru = () => {
           <div className="tg-empty">
             <CIcon icon={cilChart} size="xl" />
             <div className="tg-empty-title">
-              {Language.noOpenTables || 'No open tables right now'}
+              {Language.noTableRevenue || 'No table revenue in this period'}
             </div>
             <div className="tg-empty-body">
-              {Language.noOpenTablesHint ||
-                'As soon as an order is placed, its table appears here.'}
+              {Language.noTableRevenueHint || 'Paid table orders appear here. Try another period.'}
             </div>
           </div>
         ) : (
           <>
             <div className="tg-stats">
               <div className="tg-stat">
-                <div className="tg-stat-label">{Language.liveRevenue || 'Live revenue'}</div>
+                <div className="tg-stat-label">{Language.revenue || 'Revenue'}</div>
                 <div className="tg-stat-value is-primary">
                   {totals.revenue.toFixed(2)}
                   <span className="tg-stat-unit">TND</span>
                 </div>
               </div>
               <div className="tg-stat">
-                <div className="tg-stat-label">{Language.openTables || 'Open tables'}</div>
+                <div className="tg-stat-label">{Language.tablesServed || 'Tables served'}</div>
                 <div className="tg-stat-value">{totals.count}</div>
               </div>
               <div className="tg-stat">
@@ -171,7 +254,9 @@ const TableGuru = () => {
                         <span className="tg-table-name">
                           {Language.table || 'Table'} {row.tableNumber}
                         </span>
-                        {index === 0 && <span className="tg-crown">Leading</span>}
+                        {index === 0 && (
+                          <span className="tg-crown">{Language.leading || 'Leading'}</span>
+                        )}
                       </div>
                       <div className="tg-bar-track">
                         <div
