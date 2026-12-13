@@ -1040,6 +1040,21 @@
   font-size: 0.8rem;
 }
 
+.ob-card-more-btn {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--oc-forest, #1a5a44);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ob-card-more-btn:hover,
+.ob-card-more-btn:focus-visible {
+  text-decoration: underline;
+}
+
 .ob-card-comment {
   margin: 0;
   font-size: 0.82rem;

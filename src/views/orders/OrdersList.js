@@ -118,6 +118,7 @@ const OrdersList = () => {
   const [statusFlowEnabled, setStatusFlowEnabled] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [expandedRows, setExpandedRows] = useState({})
+  const [expandedBoardCards, setExpandedBoardCards] = useState({})
   // Board (kanban by status) or list (tabs). Remembered per device; the board
   // is the default on wide screens, the list on phones and small tablets.
   const [view, setView] = useState(() => {
@@ -816,6 +817,7 @@ const OrdersList = () => {
   // The board shows the live flow side by side. Cancelled orders stay in the
   // list view, reachable from the link under the board.
   const BOARD_LANE_LIMIT = 12
+  const BOARD_CARD_ITEM_LIMIT = 5
   const boardLanes = tabs.filter((tab) => tab.status !== 'cancelled')
   const ordersForLane = (status) => filteredOrders.filter((o) => o.status === status)
   const cancelledCount = getTabCount('cancelled')
@@ -826,6 +828,7 @@ const OrdersList = () => {
     const duration = currentStatusDuration(order)
     const actions = nextActionsFor(order, effectiveRole, tenantFlow)
     const readyAt = order.status === 'ready' ? order.statusTimestamps?.ready : null
+    const itemsExpanded = !!expandedBoardCards[order._id]
     return (
       <article
         key={order._id}
@@ -854,18 +857,31 @@ const OrdersList = () => {
           )}
         </div>
         <ul className="ob-card-items">
-          {products.slice(0, 5).map((item, idx) => (
-            <li key={idx}>
-              <b>{item.quantity || 0}×</b>
-              <span>
-                {(item.product?.name || item.name || Language.unknownProduct || '—').trim()}
-                {item.notes && <em> — {item.notes}</em>}
-              </span>
-            </li>
-          ))}
-          {products.length > 5 && (
+          {(itemsExpanded ? products : products.slice(0, BOARD_CARD_ITEM_LIMIT)).map(
+            (item, idx) => (
+              <li key={idx}>
+                <b>{item.quantity || 0}×</b>
+                <span>
+                  {(item.product?.name || item.name || Language.unknownProduct || '—').trim()}
+                  {item.notes && <em> — {item.notes}</em>}
+                </span>
+              </li>
+            ),
+          )}
+          {products.length > BOARD_CARD_ITEM_LIMIT && (
             <li className="ob-card-more">
-              +{products.length - 5} {Language.items || 'items'}
+              <button
+                type="button"
+                className="ob-card-more-btn"
+                aria-expanded={itemsExpanded}
+                onClick={() =>
+                  setExpandedBoardCards((prev) => ({ ...prev, [order._id]: !prev[order._id] }))
+                }
+              >
+                {itemsExpanded
+                  ? Language.showLess || 'Show less'
+                  : `+${products.length - BOARD_CARD_ITEM_LIMIT} ${Language.items || 'items'}`}
+              </button>
             </li>
           )}
         </ul>
