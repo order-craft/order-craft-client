@@ -76,87 +76,112 @@ const OrdersComponent = () => {
   }, [fetchOrders])
 
   /* ---------- PDF ---------- */
-  const generatePDFReceipt = useCallback((closedOrders) => {
-    const doc = new jsPDF()
-    const date = format(new Date(), 'yyyy-MM-dd HH:mm')
-    const pageWidth = doc.internal.pageSize.width
+  // The open-day list (GET /daily-receipt) and the close-day response
+  // (POST /close-daily) name product fields differently:
+  // productName/productPrice/totalPrice versus name/price/total. Normalise both
+  // so the PDF is the same whichever button produced it.
+  const normaliseProduct = (p) => {
+    const quantity = Number(p.quantity) || 0
+    const price = Number(p.price ?? p.productPrice) || 0
+    const total = Number(p.total ?? p.totalPrice) || price * quantity
+    return { name: p.name || p.productName, quantity, price, total }
+  }
 
-    // Header
-    doc.setFontSize(18)
-    doc.setFont('helvetica', 'bold')
-    doc.text(Language.dailyReceiptSummary || 'Daily Receipt Summary', 14, 18)
+  const generatePDFReceipt = useCallback(
+    (rawOrders) => {
+      const closedOrders = rawOrders.map((order) => ({
+        ...order,
+        products: (order.products || []).map(normaliseProduct),
+      }))
+      const doc = new jsPDF()
+      const date = format(new Date(), 'yyyy-MM-dd HH:mm')
+      const pageWidth = doc.internal.pageSize.width
 
-    doc.setFontSize(10)
-    doc.setFont('helvetica', 'normal')
-    doc.setTextColor(120)
-    doc.text(`${Language.Generatedon || 'Generated on'}: ${date}`, 14, 25)
+      // Header
+      doc.setFontSize(18)
+      doc.setFont('helvetica', 'bold')
+      doc.text(Language.dailyReceiptSummary || 'Daily Receipt Summary', 14, 18)
 
-    // Totals block (right aligned)
-    const revenue = closedOrders.reduce(
-      (sum, order) => sum + (order.products || []).reduce((acc, p) => acc + (p.total || 0), 0),
-      0,
-    )
-    const tips = closedOrders.reduce((sum, order) => sum + (order.tips || 0), 0)
+      doc.setFontSize(10)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(120)
+      doc.text(`${Language.Generatedon || 'Generated on'}: ${date}`, 14, 25)
 
-    doc.setTextColor(0)
-    doc.setFontSize(11)
-    doc.text(
-      `${Language.totalRevenue || 'Total Revenue'}: ${revenue.toFixed(2)} TND`,
-      pageWidth - 15,
-      18,
-      {
-        align: 'right',
-      },
-    )
-    doc.text(`${Language.totalTips || 'Total Tips'}: ${tips.toFixed(2)} TND`, pageWidth - 15, 25, {
-      align: 'right',
-    })
-    doc.setFont('helvetica', 'bold')
-    doc.text(
-      `${Language.grandTotal || 'Grand Total'}: ${(revenue + tips).toFixed(2)} TND`,
-      pageWidth - 15,
-      32,
-      { align: 'right' },
-    )
+      // Totals block (right aligned)
+      const revenue = closedOrders.reduce(
+        (sum, order) => sum + (order.products || []).reduce((acc, p) => acc + (p.total || 0), 0),
+        0,
+      )
+      const tips = closedOrders.reduce((sum, order) => sum + (order.tips || 0), 0)
 
-    // Table
-    const tableData = closedOrders.flatMap((order) =>
-      (order.products || []).map((product) => [
-        product.name || 'N/A',
-        product.quantity || 0,
-        `${(product.price || 0).toFixed(2)}`,
-        `${(product.total || 0).toFixed(2)}`,
-        `${(order.tips || 0).toFixed(2)}`,
-        format(new Date(order.timestamp), 'yyyy-MM-dd HH:mm'),
-      ]),
-    )
+      doc.setTextColor(0)
+      doc.setFontSize(11)
+      doc.text(
+        `${Language.totalRevenue || 'Total Revenue'}: ${revenue.toFixed(2)} TND`,
+        pageWidth - 15,
+        18,
+        {
+          align: 'right',
+        },
+      )
+      doc.text(
+        `${Language.totalTips || 'Total Tips'}: ${tips.toFixed(2)} TND`,
+        pageWidth - 15,
+        25,
+        {
+          align: 'right',
+        },
+      )
+      doc.setFont('helvetica', 'bold')
+      doc.text(
+        `${Language.grandTotal || 'Grand Total'}: ${(revenue + tips).toFixed(2)} TND`,
+        pageWidth - 15,
+        32,
+        { align: 'right' },
+      )
 
-    doc.autoTable({
-      head: [
-        [
-          Language.product || 'Product',
-          Language.quantity || 'Qty',
-          Language.unitPrice || 'Unit Price',
-          Language.total || 'Total',
-          Language.tips || 'Tips',
-          Language.date || 'Date',
+      // Table
+      const tableData = closedOrders.flatMap((order) =>
+        (order.products || []).map((product, idx) => [
+          product.name || 'N/A',
+          product.quantity || 0,
+          `${(product.price || 0).toFixed(2)}`,
+          `${(product.total || 0).toFixed(2)}`,
+          // Tips belong to the order, so show them once, on its first line.
+          idx === 0 ? `${(Number(order.tips) || 0).toFixed(2)}` : '',
+          format(new Date(order.timestamp), 'yyyy-MM-dd HH:mm'),
+        ]),
+      )
+
+      doc.autoTable({
+        head: [
+          [
+            Language.product || 'Product',
+            Language.quantity || 'Qty',
+            Language.unitPrice || 'Unit Price',
+            Language.total || 'Total',
+            Language.tips || 'Tips',
+            Language.date || 'Date',
+          ],
         ],
-      ],
-      body: tableData,
-      startY: 40,
-      headStyles: {
-        fillColor: [41, 128, 185],
-        textColor: 255,
-        fontStyle: 'bold',
-        fontSize: 10,
-      },
-      bodyStyles: { fontSize: 9 },
-      alternateRowStyles: { fillColor: [245, 245, 245] },
-      margin: { top: 40, left: 14, right: 14 },
-    })
+        body: tableData,
+        startY: 40,
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold',
+          fontSize: 10,
+        },
+        bodyStyles: { fontSize: 9 },
+        alternateRowStyles: { fillColor: [245, 245, 245] },
+        margin: { top: 40, left: 14, right: 14 },
+      })
 
-    doc.save(`daily-receipt-${date}.pdf`)
-  }, [])
+      doc.save(`daily-receipt-${format(new Date(), 'yyyy-MM-dd_HH-mm')}.pdf`)
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [Language],
+  )
 
   const handleCloseOrdersAndPrintReceipt = useCallback(async () => {
     if (!token) {
