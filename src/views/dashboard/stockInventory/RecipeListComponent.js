@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import PropTypes from 'prop-types'
 import {
   CCard,
   CCardBody,
@@ -78,9 +79,6 @@ const RecipeListComponent = ({ recipes, rawMaterials = [], onEdit, onDelete, loa
             <CCard className="si-rec-card">
               <CCardHeader className="si-rec-card-header">
                 <div className="si-rec-card-title-wrap">
-                  <div className="si-rec-card-title">
-                    {recipe.product?.name || 'Unknown product'}
-                  </div>
                   <div className="si-rec-card-title">
                     {recipe.product?.name || Language.unknownProduct || 'Unknown product'}
                   </div>
@@ -193,6 +191,14 @@ const RecipeListComponent = ({ recipes, rawMaterials = [], onEdit, onDelete, loa
       })}
     </CRow>
   )
+}
+
+RecipeListComponent.propTypes = {
+  recipes: PropTypes.array.isRequired,
+  rawMaterials: PropTypes.array,
+  onEdit: PropTypes.func,
+  onDelete: PropTypes.func,
+  loading: PropTypes.bool,
 }
 
 export default RecipeListComponent
