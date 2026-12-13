@@ -33,6 +33,35 @@ import ManualOrderModal from './OrderModal'
 import { useToast } from '../../components/toast/ToastProvider'
 import { useSelector } from 'react-redux'
 import translations from '../../app/Language'
+// An order stores one line per "add" action, so the same product can appear
+// several times. Merge lines of the same product at the same unit price so the
+// breakdown reads "2 × Coffee" instead of listing Coffee twice.
+const groupOrderLines = (products = []) => {
+  const lines = new Map()
+  products.forEach((p) => {
+    const product = p.product || {}
+    const basePrice = Number(product.price) || 0
+    const discountPct = Number(product.discountPercentage) || 0
+    const unit = discountPct > 0 ? basePrice - (discountPct / 100) * basePrice : basePrice
+    const quantity = Number(p.quantity) || 0
+    const key = `${product._id || p._id}:${unit}`
+    const line = lines.get(key)
+    if (line) {
+      line.quantity += quantity
+      line.total += unit * quantity
+    } else {
+      lines.set(key, {
+        key,
+        name: product.name || '—',
+        unit,
+        quantity,
+        total: unit * quantity,
+      })
+    }
+  })
+  return [...lines.values()]
+}
+
 const TableDetails = () => {
   const { tableId } = useParams()
 
@@ -566,7 +595,8 @@ const TableDetails = () => {
                     <div className="td-row-meta">
                       <span className={`td-status-pill ${status.key}`}>{status.label}</span>
                       <span>
-                        {order.products.length} {Language.items}
+                        {order.products.reduce((sum, p) => sum + (Number(p.quantity) || 0), 0)}{' '}
+                        {Language.items}
                       </span>
                       {order.tips ? (
                         <span className="td-tip-line">
@@ -617,6 +647,12 @@ const TableDetails = () => {
                 {isExpanded && (
                   <div className="td-expand">
                     <table className="td-expand-table">
+                      <colgroup>
+                        <col />
+                        <col className="td-col-qty" />
+                        <col className="td-col-money" />
+                        <col className="td-col-money" />
+                      </colgroup>
                       <thead>
                         <tr>
                           <th>{Language.item}</th>
@@ -626,22 +662,14 @@ const TableDetails = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {order.products.map((p) => {
-                          const discount =
-                            p.product.discountPercentage > 0
-                              ? (p.product.discountPercentage / 100) * p.product.price
-                              : 0
-                          const unit = p.product.price - discount
-                          const lineTotal = unit * p.quantity
-                          return (
-                            <tr key={p._id}>
-                              <td>{p.product?.name}</td>
-                              <td className="num">{p.quantity}</td>
-                              <td className="num">{unit.toFixed(2)}</td>
-                              <td className="num">{lineTotal.toFixed(2)}</td>
-                            </tr>
-                          )
-                        })}
+                        {groupOrderLines(order.products).map((line) => (
+                          <tr key={line.key}>
+                            <td>{line.name}</td>
+                            <td className="num">{line.quantity}</td>
+                            <td className="num">{line.unit.toFixed(2)}</td>
+                            <td className="num">{line.total.toFixed(2)}</td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>

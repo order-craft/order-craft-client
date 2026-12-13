@@ -226,6 +226,18 @@
   border-bottom: 1px dashed var(--td-border);
 }
 
+.td-expand-table th.num {
+  text-align: right;
+}
+
+.td-expand-table .td-col-qty {
+  width: 64px;
+}
+
+.td-expand-table .td-col-money {
+  width: 96px;
+}
+
 .td-expand-table td.num {
   text-align: right;
   white-space: nowrap;
@@ -643,7 +655,12 @@
   height: 76px;
   margin-bottom: 8px;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--oc-surface-sunken) 0%, var(--oc-surface-sunken) 50%, var(--oc-surface-sunken) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--oc-surface-sunken) 0%,
+    var(--oc-surface-sunken) 50%,
+    var(--oc-surface-sunken) 100%
+  );
   background-size: 200% 100%;
   animation: tdShimmer 1.4s infinite linear;
 }
